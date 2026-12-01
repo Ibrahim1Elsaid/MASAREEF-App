@@ -1,0 +1,2450 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#059669">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="مصاريف البيت">
+    <title>مصاريف البيت - السجلات الشهرية والتقارير المفصلة</title>
+
+    <!-- خط Cairo العربي العصري -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- أيقونات Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        android: {
+                            bg: '#F2F5F9',
+                            surface: '#FFFFFF',
+                            primary: '#0B57D0',
+                            primaryContainer: '#D3E3FD',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* إخفاء أشرطة التمرير مع الحفاظ على سلاسة التمرير */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* تأثير اللمس لأزرار أندرويد Material You */
+        .android-ripple {
+            transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .android-ripple:active {
+            transform: scale(0.96);
+        }
+
+        /* نوافذ Bottom Sheet السفلية */
+        .bottom-sheet {
+            transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+            transform: translateY(100%);
+        }
+        .bottom-sheet.open {
+            transform: translateY(0%);
+        }
+
+        /* إشعار أندرويد العلوي */
+        .android-notification {
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+            transform: translateY(-140%);
+            opacity: 0;
+        }
+        .android-notification.show {
+            transform: translateY(0%);
+            opacity: 1;
+        }
+
+        /* رسالة التأكيد السفلية Toast */
+        .android-toast {
+            transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+            transform: translateY(20px) scale(0.92);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .android-toast.show {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        @media (min-width: 640px) {
+            .phone-frame {
+                box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.25), 0 0 0 12px #1e293b, 0 0 0 14px #475569;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-200 min-h-screen flex flex-col items-center justify-center p-0 sm:p-4 font-sans text-slate-800">
+
+    <!-- حاوية إطار الهاتف -->
+    <div id="phone-container" class="phone-frame relative w-full sm:w-[412px] h-screen sm:h-[840px] bg-android-bg sm:rounded-[42px] overflow-hidden flex flex-col shadow-2xl">
+
+        <!-- شريط حالة أندرويد العلوي -->
+        <div class="bg-white px-5 pt-2.5 pb-1.5 flex items-center justify-between text-xs font-bold text-slate-700 select-none z-20 shrink-0">
+            <div class="flex items-center gap-1.5">
+                <span id="status-clock">11:33 م</span>
+                <span id="sync-status-pill" onclick="switchTab('share')" class="cursor-pointer inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                    <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span id="sync-status-text">محفوظ محلياً</span>
+                </span>
+            </div>
+            <div class="hidden sm:block w-3.5 h-3.5 bg-slate-900 rounded-full shadow-inner"></div>
+            <div class="flex items-center gap-1.5 text-slate-700">
+                <i class="ph-bold ph-wifi-high text-sm text-emerald-600"></i>
+                <i class="ph-bold ph-cell-signal-full text-sm"></i>
+                <div class="flex items-center gap-0.5">
+                    <span class="text-[10px]">98%</span>
+                    <i class="ph-fill ph-battery-high text-base text-emerald-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- شريط التثبيت كأيقونة على الشاشة الرئيسية (PWA) -->
+        <div id="install-banner" class="bg-emerald-600 text-white px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] font-bold shrink-0 z-20">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <i class="ph-fill ph-device-mobile text-sm shrink-0"></i>
+                <span class="truncate">أضف أيقونة التطبيق لشاشة هاتفك للوصول السريع</span>
+            </div>
+            <button onclick="handleInstallApp()" class="bg-white text-emerald-700 px-2.5 py-0.5 rounded-lg font-extrabold shrink-0 android-ripple">
+                تثبيت
+            </button>
+        </div>
+
+        <!-- شريط التنقل الدائم بين الشهور (Persistent Month Switcher Bar) -->
+        <div class="bg-white px-3 py-2 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0 z-20 shadow-[0_2px_8px_rgba(15,23,42,0.03)]">
+            <button onclick="navigateMonth(-1)" title="الشهر السابق" class="android-ripple flex items-center gap-1 bg-slate-100 hover:bg-slate-200/80 text-slate-700 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold">
+                <i class="ph-bold ph-caret-right text-xs"></i>
+                <span>السابق</span>
+            </button>
+
+            <button onclick="openMonthPickerModal()" class="android-ripple flex-1 flex items-center justify-center gap-1.5 bg-emerald-50/90 hover:bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 py-1.5 px-3 rounded-xl">
+                <i class="ph-fill ph-calendar-blank text-emerald-600 text-sm"></i>
+                <span id="current-month-label" class="text-xs font-extrabold">ديسمبر 2026</span>
+                <span id="current-month-badge" class="text-[9px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-md">الحالي</span>
+                <i class="ph-bold ph-caret-down text-[10px] text-emerald-700"></i>
+            </button>
+
+            <button onclick="navigateMonth(1)" title="الشهر التالي" class="android-ripple flex items-center gap-1 bg-slate-100 hover:bg-slate-200/80 text-slate-700 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold">
+                <span>التالي</span>
+                <i class="ph-bold ph-caret-left text-xs"></i>
+            </button>
+        </div>
+
+        <!-- إشعار أندرويد منبثق من الأعلى -->
+        <div id="android-push-banner" onclick="handleNotificationClick()" class="android-notification cursor-pointer absolute top-24 left-3 right-3 bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-xl rounded-3xl p-3.5 z-50">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-android-primary text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <i class="ph-fill ph-bell-ringing text-xl"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-android-primary">مصاريف البيت • الآن</span>
+                        <span class="text-[10px] text-slate-400">اضغط للفتح</span>
+                    </div>
+                    <h4 id="notif-title" class="text-xs font-extrabold text-slate-800 mt-0.5 truncate">حان وقت المراجعة الأسبوعية</h4>
+                    <p id="notif-body" class="text-[11px] text-slate-600 leading-snug mt-0.5 line-clamp-2">ملخص أسبوعك جاهز! اضغط لمراجعة مصاريف البيت.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="flex-1 overflow-y-auto no-scrollbar pb-24 relative">
+
+            <!-- ==================== 1. الشاشة الرئيسية (السجل اليومي للشهر المختار) ==================== -->
+            <section id="screen-home" class="space-y-4">
+                <div class="bg-white px-5 pt-3 pb-5 rounded-b-[32px] shadow-sm border-b border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <p class="text-[11px] text-slate-500 font-semibold">أهلاً <strong id="header-user-name" class="text-slate-700">أنا</strong> • سجل <span id="home-subtitle-month" class="font-bold text-emerald-700">ديسمبر 2026</span></p>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span id="family-room-badge" onclick="switchTab('share')" class="hidden cursor-pointer text-[10px] font-extrabold bg-blue-50 text-android-primary border border-blue-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                                    <i class="ph-fill ph-users-three"></i>
+                                    <span id="family-room-code-mini">FAM-8492</span>
+                                </span>
+                            </div>
+                        </div>
+                        <button onclick="openIncomeSheet()" class="android-ripple flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 px-3 py-1.5 rounded-2xl text-xs font-extrabold">
+                            <i class="ph-fill ph-wallet text-emerald-600 text-sm"></i>
+                            <span>إدارة الدخل</span>
+                        </button>
+                    </div>
+
+                    <!-- بطاقة ملخص دخل ومصاريف الشهر المختار -->
+                    <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-5 rounded-[28px] shadow-lg relative overflow-hidden">
+                        <div class="absolute -left-6 -top-6 w-28 h-28 bg-emerald-500/15 rounded-full blur-xl"></div>
+                        <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-blue-500/15 rounded-full blur-xl"></div>
+
+                        <div class="flex justify-between items-start relative z-10">
+                            <div>
+                                <span class="text-xs text-slate-300 font-medium">المتبقي من دخل <span id="hero-month-name">ديسمبر 2026</span></span>
+                                <div class="flex items-baseline gap-1.5 mt-1">
+                                    <span id="remaining-amount" class="text-3xl font-extrabold tracking-tight text-emerald-400">8,550</span>
+                                    <span class="text-xs font-bold text-slate-300">ر.س</span>
+                                </div>
+                            </div>
+                            <span id="budget-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                وضع آمن
+                            </span>
+                        </div>
+
+                        <!-- شريط التقدم الديناميكي -->
+                        <div class="mt-4 relative z-10">
+                            <div class="flex justify-between text-[11px] text-slate-300 mb-1.5 font-medium">
+                                <span>نسبة الاستهلاك: <strong id="spent-percentage" class="text-white">48%</strong></span>
+                                <span id="income-breakdown-mini" class="text-emerald-300 text-[10px]">راتب + إضافي</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-700/80 rounded-full overflow-hidden p-0.5">
+                                <div id="budget-progress-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 48%"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-slate-700/70 relative z-10">
+                            <div onclick="openIncomeSheet()" class="cursor-pointer group">
+                                <div class="flex items-center gap-1 text-[11px] text-slate-400">
+                                    <i class="ph-fill ph-arrow-circle-down-left text-emerald-400 text-sm"></i>
+                                    <span>إجمالي دخل الشهر</span>
+                                    <i class="ph-bold ph-plus-circle text-[11px] text-emerald-400"></i>
+                                </div>
+                                <p class="text-sm font-extrabold text-white mt-0.5"><span id="display-income">16,500</span> <span class="text-[10px] font-normal text-slate-400">ر.س</span></p>
+                            </div>
+                            <div onclick="switchTab('report')" class="cursor-pointer group">
+                                <div class="flex items-center gap-1 text-[11px] text-slate-400">
+                                    <i class="ph-fill ph-arrow-circle-up-right text-rose-400 text-sm"></i>
+                                    <span>مصاريف الشهر</span>
+                                    <i class="ph-bold ph-chart-bar text-[11px] text-slate-400"></i>
+                                </div>
+                                <p class="text-sm font-extrabold text-white mt-0.5"><span id="display-total-spent">7,950</span> <span class="text-[10px] font-normal text-slate-400">ر.س</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة ترحيبية ذكية عند فتح شهر جديد فارغ -->
+                    <div id="empty-month-assistant" class="hidden mt-4 bg-blue-50/90 border border-blue-200 p-4 rounded-2xl space-y-2.5">
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-android-primary text-white flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-sparkle text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-extrabold text-slate-800">بداية شهر جديد (<span id="empty-month-title">يناير 2027</span>)</h4>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">هذا الشهر مفصول تماماً وبصفر مصاريف. يمكنك نسخ الراتب الأساسي من الشهر السابق أو إدخال دخل جديد الآن:</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="copySalaryFromPreviousMonth()" class="android-ripple bg-android-primary text-white py-2 px-2.5 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1">
+                                <i class="ph-bold ph-copy"></i>
+                                <span>نسخ الراتب السابق</span>
+                            </button>
+                            <button onclick="openIncomeSheet()" class="android-ripple bg-white text-slate-800 border border-slate-200 py-2 px-2.5 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1">
+                                <i class="ph-bold ph-wallet text-emerald-600"></i>
+                                <span>تسجيل دخل جديد</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- أزرار التسجيل السريع بضغطة واحدة (8 فئات) -->
+                    <div class="mt-4">
+                        <h2 class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5 mb-2">
+                            <i class="ph-fill ph-lightning text-amber-500 text-sm"></i>
+                            <span>تسجيل فوري وقت الدفع</span>
+                        </h2>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="openQuickLog('groceries')" class="android-ripple flex flex-col items-center justify-center bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200/60 p-2 rounded-2xl">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center mb-1 shadow-sm">
+                                    <i class="ph-fill ph-shopping-cart text-base"></i>
+                                </div>
+                                <span class="text-[10px] font-extrabold text-slate-700">مقاضي</span>
+                            </button>
+
+                            <button onclick="openQuickLog('transport')" class="android-ripple flex flex-col items-center justify-center bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200/60 p-2 rounded-2xl">
+                                <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-1 shadow-sm">
+                                    <i class="ph-fill ph-gas-pump text-base"></i>
+                                </div>
+                                <span class="text-[10px] font-extrabold text-slate-700">وقود</span>
+                            </button>
+
+                            <button onclick="openQuickLog('dining')" class="android-ripple flex flex-col items-center justify-center bg-orange-50/80 hover:bg-orange-100/80 border border-orange-200/60 p-2 rounded-2xl">
+                                <div class="w-8 h-8 rounded-xl bg-orange-500 text-white flex items-center justify-center mb-1 shadow-sm">
+                                    <i class="ph-fill ph-fork-knife text-base"></i>
+                                </div>
+                                <span class="text-[10px] font-extrabold text-slate-700">مطاعم</span>
+                            </button>
+
+                            <button onclick="openQuickLog('housing')" class="android-ripple flex flex-col items-center justify-center bg-blue-50/80 hover:bg-blue-100/80 border border-blue-200/60 p-2 rounded-2xl">
+                                <div class="w-8 h-8 rounded-xl bg-android-primary text-white flex items-center justify-center mb-1 shadow-sm">
+                                    <i class="ph-fill ph-receipt text-base"></i>
+                                </div>
+                                <span class="text-[10px] font-extrabold text-slate-700">فواتير</span>
+                            </button>
+
+                            <button onclick="openQuickLog('children')" class="android-ripple flex flex-col items-center justify-center bg-purple-50/80 hover:bg-purple-100/80 border border-purple-200/60 p-2 rounded-2xl">
+                                <div class="w-8 h-8 rounded-xl bg-purple-500 text-white flex items-center justify-center mb-1 shadow-sm">
+                                    <i class="ph-fill ph-baby text-base"></i>
+                                </div>
+                                <span class="text-[10px] font-extrabold text-slate-700">أطفال</span>
+                            </button>
+
+                            <button onclick="openQuickLog('health')" class="android-ripple flex flex-col items-center justify-center bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200/60 p-2 rounded-2xl">
+                                <div class="w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center mb-1 shadow-sm">
+                                    <i class="ph-fill ph-heartbeat text-base"></i>
+                                </div>
+                                <span class="text-[10px] font-extrabold text-slate-700">صحة</span>
+                            </button>
+
+                            <button onclick="openQuickLog('maintenance')" class="android-ripple flex flex-col items-center justify-center bg-cyan-50/80 hover:bg-cyan-100/80 border border-cyan-200/60 p-2 rounded-2xl">
+                                <div class="w-8 h-8 rounded-xl bg-cyan-600 text-white flex items-center justify-center mb-1 shadow-sm">
+                                    <i class="ph-fill ph-wrench text-base"></i>
+                                </div>
+                                <span class="text-[10px] font-extrabold text-slate-700">صيانة</span>
+                            </button>
+
+                            <button onclick="openQuickLog('other')" class="android-ripple flex flex-col items-center justify-center bg-slate-100 hover:bg-slate-200/80 border border-slate-200 p-2 rounded-2xl">
+                                <div class="w-8 h-8 rounded-xl bg-slate-600 text-white flex items-center justify-center mb-1 shadow-sm">
+                                    <i class="ph-fill ph-dots-three-circle text-base"></i>
+                                </div>
+                                <span class="text-[10px] font-extrabold text-slate-700">أخرى</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- سجل مصروفات الشهر المختار + بحث وفلترة -->
+                <div class="px-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-extrabold text-slate-800">مصاريف <span id="list-month-title">ديسمبر 2026</span></h3>
+                        <span id="expenses-count-badge" class="text-[11px] font-bold text-slate-500 bg-white px-2.5 py-0.5 rounded-full border border-slate-200/70">0 عمليات</span>
+                    </div>
+
+                    <!-- شريط البحث السريع -->
+                    <div class="relative mb-2">
+                        <i class="ph-bold ph-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="expense-search-input" oninput="renderDashboard()" placeholder="ابحث في مصاريف هذا الشهر..." class="w-full bg-white border border-slate-200/80 rounded-xl pr-8 pl-3 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <!-- شريط الفلترة السريع -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-1">
+                        <button onclick="setExpenseFilter('all')" id="filter-all" class="filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-800 text-white">الكل</button>
+                        <button onclick="setExpenseFilter('me')" id="filter-me" class="filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200">مصاريفي</button>
+                        <button onclick="setExpenseFilter('partner')" id="filter-partner" class="filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200">الشريك</button>
+                        <button onclick="setExpenseFilter('groceries')" id="filter-groceries" class="filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200">مقاضي</button>
+                        <button onclick="setExpenseFilter('housing')" id="filter-housing" class="filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200">فواتير</button>
+                        <button onclick="setExpenseFilter('transport')" id="filter-transport" class="filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200">وقود</button>
+                        <button onclick="setExpenseFilter('children')" id="filter-children" class="filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200">أطفال</button>
+                        <button onclick="setExpenseFilter('health')" id="filter-health" class="filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200">صحة</button>
+                    </div>
+
+                    <div id="expenses-list" class="space-y-2.5 pb-6"></div>
+                </div>
+            </section>
+
+            <!-- ==================== 2. شاشة التقرير الشهري المفصل لكل شهر ==================== -->
+            <section id="screen-report" class="hidden px-5 pt-3 pb-8 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h1 class="text-lg font-extrabold text-slate-800">التقرير الشهري المفصل</h1>
+                        <p class="text-xs text-slate-500">كشف حساب <strong id="report-month-subtitle" class="text-emerald-700">ديسمبر 2026</strong></p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="exportMonthCSV()" title="تصدير Excel" class="android-ripple bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1">
+                            <i class="ph-bold ph-table text-sm"></i>
+                            <span>Excel</span>
+                        </button>
+                        <button onclick="shareMonthReportWhatsApp()" title="مشاركة التقرير" class="android-ripple bg-slate-900 text-white px-2.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1">
+                            <i class="ph-fill ph-whatsapp-logo text-emerald-400 text-sm"></i>
+                            <span>مشاركة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. بطاقة ملخص الدخل والمصروفات وصافي الفائض/العجز -->
+                <div class="bg-white p-5 rounded-[28px] shadow-sm border border-slate-100 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold text-slate-500 uppercase">ملخص الدخل والمصاريف</h3>
+                        <span id="report-surplus-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">
+                            فائض +52%
+                        </span>
+                    </div>
+
+                    <!-- بنود الدخل -->
+                    <div class="bg-slate-50 p-3.5 rounded-2xl space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-600 font-semibold">الراتب الأساسي للشهر</span>
+                            <span id="report-base-salary" class="font-extrabold text-slate-800">15,000 ر.س</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-600 font-semibold">مصادر الدخل الإضافية (<span id="report-extra-count">1</span>)</span>
+                            <span id="report-extra-total" class="font-extrabold text-emerald-600">+1,500 ر.س</span>
+                        </div>
+                        <!-- قائمة مصغرة بمصادر الدخل الإضافية -->
+                        <div id="report-extra-incomes-list" class="pt-1.5 border-t border-slate-200/70 space-y-1 text-[11px]"></div>
+
+                        <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-200">
+                            <span class="font-extrabold text-slate-900">إجمالي دخل الشهر</span>
+                            <span id="report-total-income" class="font-extrabold text-android-primary text-sm">16,500 ر.س</span>
+                        </div>
+                    </div>
+
+                    <!-- إجمالي المصروفات وصافي الفائض -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-rose-50/70 border border-rose-100 p-3 rounded-2xl">
+                            <span class="text-[11px] font-bold text-rose-700 block">إجمالي مصروفات الشهر</span>
+                            <span id="report-total-expenses" class="text-base font-extrabold text-rose-700 mt-1 block">7,950 ر.س</span>
+                            <span id="report-expense-ratio" class="text-[10px] text-rose-500 font-semibold">48% من الدخل</span>
+                        </div>
+
+                        <div id="report-net-card" class="bg-emerald-50/70 border border-emerald-100 p-3 rounded-2xl">
+                            <span id="report-net-label" class="text-[11px] font-bold text-emerald-700 block">صافي الفائض (الادخار)</span>
+                            <span id="report-net-amount" class="text-base font-extrabold text-emerald-700 mt-1 block">+8,550 ر.س</span>
+                            <span id="report-savings-rate" class="text-[10px] text-emerald-600 font-semibold">نسبة الادخار 52%</span>
+                        </div>
+                    </div>
+
+                    <!-- مقارنة الشهر الحالي بالشهر السابق -->
+                    <div id="mom-comparison-banner" class="bg-slate-900 text-white p-3 rounded-2xl flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2">
+                            <i id="mom-icon" class="ph-fill ph-trend-down text-emerald-400 text-lg"></i>
+                            <span id="mom-text" class="text-[11px] font-semibold leading-snug">مصاريفك أقل من الشهر السابق بمقدار 1,170 ر.س</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. توزيع المصروفات حسب الفئات (بالنسب والأرقام) -->
+                <div class="bg-white p-5 rounded-[28px] shadow-sm border border-slate-100 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-slate-800">تفاصيل المصاريف حسب الفئة</h3>
+                        <span class="text-[11px] text-slate-400 font-bold">المبلغ • النسبة</span>
+                    </div>
+                    <div id="report-categories-breakdown" class="space-y-3"></div>
+                </div>
+
+                <!-- 3. توزيع الصرف حسب أفراد الأسرة -->
+                <div class="bg-white p-5 rounded-[28px] shadow-sm border border-slate-100 space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-800">مساهمة أفراد الأسرة في التسجيل</h3>
+                    <div id="report-members-breakdown" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 4. كشف العمليات التفصيلي للشهر -->
+                <div class="bg-white p-5 rounded-[28px] shadow-sm border border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-slate-800">جدول تفاصيل مصاريف الشهر</h3>
+                        <span id="report-table-count" class="text-[11px] font-bold text-slate-500">0 بنود</span>
+                    </div>
+                    <div id="report-detailed-ledger" class="divide-y divide-slate-100"></div>
+                </div>
+            </section>
+
+            <!-- ==================== 3. شاشة المراجعة الأسبوعية والتذكيرات المرنة ==================== -->
+            <section id="screen-reminders" class="hidden px-5 pt-3 pb-8 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-lg font-extrabold text-slate-800">المراجعة والتذكيرات</h1>
+                        <p class="text-xs text-slate-500">ملخص الأسبوع + ضبط التنبيهات اليومية والأسبوعية</p>
+                    </div>
+                    <button onclick="triggerWeeklyPreview()" class="android-ripple bg-android-primaryContainer text-android-primary px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5">
+                        <i class="ph-fill ph-bell-ringing text-sm"></i>
+                        <span>معاينة الإشعار</span>
+                    </button>
+                </div>
+
+                <!-- بطاقة ملخص الأسبوع -->
+                <div class="bg-white p-5 rounded-[28px] shadow-sm border border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-700">ملخص الأسبوع الحالي</span>
+                        <span id="weekly-health-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                            ضمن الهدف
+                        </span>
+                    </div>
+
+                    <div class="flex items-baseline gap-2">
+                        <span id="weekly-total-spent" class="text-2xl font-extrabold text-slate-900">1,640</span>
+                        <span class="text-xs font-bold text-slate-500">ر.س</span>
+                        <span class="text-xs text-slate-400 mr-auto">المعدل الأسبوعي: <strong id="weekly-target-amount" class="text-slate-600">4,125 ر.س</strong></span>
+                    </div>
+
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="weekly-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 40%"></div>
+                    </div>
+
+                    <!-- رسم بياني مصغر لأيام الأسبوع -->
+                    <div id="weekly-chart-bars" class="h-28 flex items-end justify-between gap-2 pt-3 px-1"></div>
+                </div>
+
+                <!-- تفعيل إشعارات النظام الحقيقية -->
+                <div class="bg-emerald-50/90 border border-emerald-200/70 p-3.5 rounded-2xl flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <i class="ph-fill ph-bell-simple-ringing text-emerald-600 text-xl shrink-0"></i>
+                        <span class="text-[11px] font-bold text-slate-700 leading-snug">تفعيل إشعارات المتصفح على الهاتف</span>
+                    </div>
+                    <button onclick="requestBrowserNotifications()" class="android-ripple shrink-0 bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-[11px] font-extrabold">
+                        تفعيل
+                    </button>
+                </div>
+
+                <!-- التذكير اليومي للتسجيل -->
+                <div class="bg-white p-5 rounded-[28px] shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-clock-countdown text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-800">التذكير اليومي للتسجيل</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">لتسجيل أي مصاريف لم تُضف وقت الدفع</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+                            <input type="checkbox" id="daily-reminder-toggle" class="sr-only peer" checked onchange="updateReminderSettings('daily')">
+                            <div class="w-12 h-7 bg-slate-200 rounded-full peer peer-checked:after:translate-x-[-20px] after:content-[''] after:absolute after:top-[3px] after:right-[3px] after:bg-white after:rounded-full after:h-[22px] after:w-[22px] after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
+                    </div>
+
+                    <div id="daily-reminder-controls" class="space-y-2.5 pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i class="ph-bold ph-alarm text-slate-400"></i>
+                                وقت التذكير اليومي
+                            </span>
+                            <input type="time" id="daily-reminder-time" value="21:30" onchange="updateReminderSettings('daily_time')" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-xs font-extrabold text-android-primary">
+                        </div>
+
+                        <label class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl cursor-pointer">
+                            <div class="pr-1">
+                                <span class="text-xs font-bold text-slate-700 block">عدم الإزعاج عند وجود تسجيل اليوم</span>
+                                <span class="text-[10px] text-slate-400">تجنب التنبيه إذا قمت بالتسجيل اليوم بالفعل</span>
+                            </div>
+                            <input type="checkbox" id="smart-skip-toggle" checked onchange="updateReminderSettings('smart_skip')" class="w-4 h-4 accent-emerald-600 rounded">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- تذكير المراجعة الأسبوعية (الخميس 10:00 م قابل للتغيير أو الإلغاء) -->
+                <div class="bg-white p-5 rounded-[28px] shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-blue-50 text-android-primary flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-calendar-check text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-800">تذكير المراجعة الأسبوعية</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">الافتراضي: الخميس 10:00 م (يمكن تغييره أو إلغاؤه)</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+                            <input type="checkbox" id="weekly-reminder-toggle" class="sr-only peer" checked onchange="updateReminderSettings('weekly')">
+                            <div class="w-12 h-7 bg-slate-200 rounded-full peer peer-checked:after:translate-x-[-20px] after:content-[''] after:absolute after:top-[3px] after:right-[3px] after:bg-white after:rounded-full after:h-[22px] after:w-[22px] after:transition-all peer-checked:bg-android-primary"></div>
+                        </label>
+                    </div>
+
+                    <div id="weekly-reminder-controls" class="space-y-2.5 pt-2 border-t border-slate-100">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="bg-slate-50 p-3 rounded-2xl">
+                                <label class="text-[11px] font-bold text-slate-500 block mb-1">اليوم</label>
+                                <select id="weekly-reminder-day" onchange="updateReminderSettings('weekly_schedule')" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-extrabold text-slate-800">
+                                    <option value="السبت">السبت</option>
+                                    <option value="الأحد">الأحد</option>
+                                    <option value="الاثنين">الاثنين</option>
+                                    <option value="الثلاثاء">الثلاثاء</option>
+                                    <option value="الأربعاء">الأربعاء</option>
+                                    <option value="الخميس" selected>الخميس</option>
+                                    <option value="الجمعة">الجمعة</option>
+                                </select>
+                            </div>
+
+                            <div class="bg-slate-50 p-3 rounded-2xl">
+                                <label class="text-[11px] font-bold text-slate-500 block mb-1">الساعة</label>
+                                <input type="time" id="weekly-reminder-time" value="22:00" onchange="updateReminderSettings('weekly_schedule')" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1 text-xs font-extrabold text-android-primary">
+                            </div>
+                        </div>
+
+                        <div id="weekly-status-banner" class="bg-blue-50/80 text-android-primary text-[11px] font-bold px-3.5 py-2.5 rounded-2xl flex items-center gap-2">
+                            <i class="ph-fill ph-check-circle text-base"></i>
+                            <span id="weekly-status-text">مجدول تلقائياً: كل خميس الساعة 10:00 م</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 4. شاشة المزامنة العائلية والنسخ الاحتياطي ==================== -->
+            <section id="screen-share" class="hidden px-5 pt-3 pb-8 space-y-4">
+                <div>
+                    <h1 class="text-lg font-extrabold text-slate-800">المزامنة العائلية والمشاركة</h1>
+                    <p class="text-xs text-slate-500">مزامنة جميع الشهور لحظياً بين الزوج والزوجة</p>
+                </div>
+
+                <!-- 1. اسم المستخدم على الجهاز -->
+                <div class="bg-white p-4 rounded-[28px] shadow-sm border border-slate-100 space-y-2.5">
+                    <label class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                        <i class="ph-fill ph-user-circle text-android-primary text-base"></i>
+                        <span>اسمك أو صفتك على هذا الجهاز:</span>
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="device-user-name-input" placeholder="مثلاً: إبراهيم / أم كنزي / الزوجة" class="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-android-primary">
+                        <button onclick="saveDeviceUserName()" class="android-ripple bg-slate-900 text-white px-4 py-2 rounded-2xl text-xs font-extrabold shrink-0">
+                            حفظ
+                        </button>
+                    </div>
+                    <div class="flex gap-1.5 pt-0.5">
+                        <button onclick="quickSetUserName('أنا')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1 rounded-lg">أنا</button>
+                        <button onclick="quickSetUserName('الزوج')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1 rounded-lg">الزوج</button>
+                        <button onclick="quickSetUserName('الزوجة')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1 rounded-lg">الزوجة</button>
+                        <button onclick="quickSetUserName('الشريك')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-1 rounded-lg">الشريك</button>
+                    </div>
+                </div>
+
+                <!-- 2. بطاقة الكود العائلي المشترك -->
+                <div class="bg-white p-5 rounded-[28px] shadow-sm border border-blue-100 space-y-3.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-blue-50 text-android-primary flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-cloud-check text-2xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-800">الكود العائلي المشترك</h3>
+                                <p id="cloud-connection-label" class="text-[11px] text-slate-500">اربط جهازك مع شريك الحياة</p>
+                            </div>
+                        </div>
+                        <span id="cloud-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">محلي</span>
+                    </div>
+
+                    <div id="active-family-box" class="hidden bg-blue-50/80 border border-blue-200 p-3.5 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-slate-600">كود الأسرة الحالي:</span>
+                            <span id="active-family-code-display" class="text-sm font-extrabold tracking-wider text-android-primary bg-white px-3 py-1 rounded-xl border border-blue-200 select-all">FAM-8492</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="copyFamilyCode()" class="android-ripple bg-white text-slate-800 border border-slate-200 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-copy text-android-primary"></i>
+                                <span>نسخ الكود</span>
+                            </button>
+                            <button onclick="shareFamilyInviteWhatsApp()" class="android-ripple bg-emerald-600 text-white py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
+                                <i class="ph-fill ph-whatsapp-logo"></i>
+                                <span>دعوة واتساب</span>
+                            </button>
+                        </div>
+                        <button onclick="leaveFamilyRoom()" class="w-full text-[11px] font-bold text-rose-600 hover:underline pt-1">
+                            فصل المزامنة والعودة للوضع المحلي
+                        </button>
+                    </div>
+
+                    <div id="join-family-box" class="space-y-2.5">
+                        <button onclick="createNewFamilyRoom()" class="android-ripple w-full bg-android-primary text-white py-3 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm">
+                            <i class="ph-bold ph-plus-circle text-base"></i>
+                            <span>إنشاء كود عائلي جديد ومزامنة السجلات</span>
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="join-code-input" placeholder="أدخل كود الشريك (مثل: FAM-8492)" class="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-800 uppercase focus:outline-none focus:border-android-primary">
+                            <button onclick="joinExistingFamilyRoom()" class="android-ripple bg-slate-900 text-white px-4 py-2.5 rounded-2xl text-xs font-extrabold shrink-0">
+                                انضمام
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- إعدادات Firebase مخصصة -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <button onclick="toggleCustomFirebaseBox()" class="w-full flex items-center justify-between text-[11px] font-bold text-slate-500 hover:text-android-primary py-1">
+                            <span class="flex items-center gap-1.5">
+                                <i class="ph-bold ph-gear-six"></i>
+                                <span>ربط مشروع Firebase مخصص (اختياري)</span>
+                            </span>
+                            <i id="fb-chevron" class="ph-bold ph-caret-down"></i>
+                        </button>
+                        <div id="custom-firebase-box" class="hidden mt-2 space-y-2 bg-slate-50 p-3 rounded-2xl">
+                            <p class="text-[10px] text-slate-500 leading-relaxed">
+                                الصق كائن <strong>firebaseConfig (JSON)</strong> لتفعيل المزامنة السحابية بين الأجهزة على رابطك الخاص:
+                            </p>
+                            <textarea id="custom-firebase-input" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full bg-white border border-slate-200 rounded-xl p-2 text-[10px] font-mono text-slate-700 focus:outline-none focus:border-android-primary" dir="ltr"></textarea>
+                            <div class="flex gap-2">
+                                <button onclick="saveCustomFirebaseConfig()" class="android-ripple flex-1 bg-android-primary text-white py-2 rounded-xl text-[11px] font-extrabold">حفظ والاتصال</button>
+                                <button onclick="clearCustomFirebaseConfig()" class="android-ripple px-3 bg-white border border-slate-200 text-slate-600 py-2 rounded-xl text-[11px] font-bold">مسح</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. النسخ الاحتياطي الكامل لجميع الشهور -->
+                <div class="bg-white p-5 rounded-[28px] shadow-sm border border-slate-100 space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-database text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-800">نسخ احتياطي لجميع الشهور</h3>
+                            <p class="text-[11px] text-slate-500">حفظ أو استعادة كامل سجل الشهور والدخل والمصاريف</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="exportFullBackupJSON()" class="android-ripple bg-slate-900 text-white py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-export text-base text-emerald-400"></i>
+                            <span>تصدير نسخة كاملة</span>
+                        </button>
+                        <label class="android-ripple bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="ph-bold ph-import text-base text-android-primary"></i>
+                            <span>استيراد نسخة</span>
+                            <input type="file" accept=".json" onchange="importFullBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- زر التسجيل السريع العائم (FAB) -->
+        <button id="main-fab" onclick="openQuickLog('groceries')" class="android-ripple absolute bottom-24 left-5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3.5 rounded-[22px] shadow-lg shadow-emerald-600/30 flex items-center gap-2 z-20 transition-all">
+            <i class="ph-bold ph-plus text-xl"></i>
+            <span class="text-xs font-extrabold">تسجيل مصروف</span>
+        </button>
+
+        <!-- شريط التنقل السفلي -->
+        <nav class="bg-white border-t border-slate-200/80 px-2 py-2 flex items-center justify-around shrink-0 z-20">
+            <button onclick="switchTab('home')" id="nav-home" class="android-ripple flex flex-col items-center gap-1 py-1 px-2.5 rounded-2xl text-android-primary">
+                <div id="nav-pill-home" class="bg-android-primaryContainer px-4 py-1 rounded-full transition-colors">
+                    <i class="ph-fill ph-house text-lg"></i>
+                </div>
+                <span class="text-[10px] font-extrabold">الرئيسية</span>
+            </button>
+
+            <button onclick="switchTab('report')" id="nav-report" class="android-ripple flex flex-col items-center gap-1 py-1 px-2.5 rounded-2xl text-slate-500">
+                <div id="nav-pill-report" class="px-4 py-1 rounded-full transition-colors">
+                    <i class="ph ph-chart-pie-slice text-lg"></i>
+                </div>
+                <span class="text-[10px] font-bold">التقرير الشهري</span>
+            </button>
+
+            <button onclick="switchTab('reminders')" id="nav-reminders" class="android-ripple flex flex-col items-center gap-1 py-1 px-2.5 rounded-2xl text-slate-500">
+                <div id="nav-pill-reminders" class="px-4 py-1 rounded-full transition-colors">
+                    <i class="ph ph-bell text-lg"></i>
+                </div>
+                <span class="text-[10px] font-bold">التذكيرات</span>
+            </button>
+
+            <button onclick="switchTab('share')" id="nav-share" class="android-ripple flex flex-col items-center gap-1 py-1 px-2.5 rounded-2xl text-slate-500">
+                <div id="nav-pill-share" class="px-4 py-1 rounded-full transition-colors">
+                    <i class="ph ph-cloud-arrow-up text-lg"></i>
+                </div>
+                <span class="text-[10px] font-bold">المزامنة</span>
+            </button>
+        </nav>
+
+        <!-- ==================== 1. نافذة التسجيل السريع وقت الدفع (Bottom Sheet) ==================== -->
+        <div id="sheet-backdrop" onclick="closeAllSheets()" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-30"></div>
+
+        <div id="quick-log-sheet" class="bottom-sheet absolute inset-x-0 bottom-0 bg-white rounded-t-[32px] p-5 z-40 shadow-2xl border-t border-slate-100 max-h-[94%] overflow-y-auto no-scrollbar">
+            <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-2.5"></div>
+
+            <div class="flex items-center justify-between mb-2">
+                <div>
+                    <h3 id="sheet-title" class="text-sm font-extrabold text-slate-800">تسجيل مصروف وقت الدفع</h3>
+                    <span id="sheet-month-tag" class="text-[10px] font-bold text-emerald-600">يُسجل في: ديسمبر 2026</span>
+                </div>
+                <button onclick="closeAllSheets()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="ph-bold ph-x text-sm"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 border-2 border-emerald-500/30 rounded-2xl py-2 px-4 text-center mb-2.5">
+                <span class="text-[10px] text-slate-400 font-bold block">المبلغ المدفوع</span>
+                <div class="flex items-center justify-center gap-1.5 mt-0.5">
+                    <span id="keypad-amount-display" class="text-3xl font-extrabold text-slate-900 tracking-wide">0</span>
+                    <span class="text-sm font-bold text-emerald-600">ر.س</span>
+                </div>
+            </div>
+
+            <div class="mb-2.5">
+                <span class="text-[11px] font-bold text-slate-500 block mb-1">اختر الفئة:</span>
+                <div id="sheet-categories-grid" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-2 mb-2.5">
+                <div class="col-span-4">
+                    <input type="text" id="quick-payer-input" placeholder="المسجِّل" class="w-full h-full bg-blue-50/80 border border-blue-200 rounded-xl px-2.5 py-2 text-[11px] font-extrabold text-android-primary text-center focus:outline-none">
+                </div>
+                <div class="col-span-8">
+                    <input type="text" id="quick-note-input" placeholder="ملاحظة اختيارية (مقاضي، بنزين...)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 mb-3 select-none" dir="ltr">
+                <button onclick="pressKey('1')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">1</button>
+                <button onclick="pressKey('2')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">2</button>
+                <button onclick="pressKey('3')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">3</button>
+                <button onclick="pressKey('4')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">4</button>
+                <button onclick="pressKey('5')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">5</button>
+                <button onclick="pressKey('6')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">6</button>
+                <button onclick="pressKey('7')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">7</button>
+                <button onclick="pressKey('8')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">8</button>
+                <button onclick="pressKey('9')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">9</button>
+                <button onclick="pressKey('.')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">.</button>
+                <button onclick="pressKey('0')" class="android-ripple bg-slate-100 hover:bg-slate-200/80 py-2 rounded-xl text-lg font-extrabold text-slate-800">0</button>
+                <button onclick="backspaceKey()" class="android-ripple bg-rose-50 hover:bg-rose-100 text-rose-600 py-2 rounded-xl flex items-center justify-center">
+                    <i class="ph-bold ph-backspace text-xl"></i>
+                </button>
+            </div>
+
+            <button onclick="saveNewExpense()" class="android-ripple w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-2xl font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2">
+                <i class="ph-bold ph-check-circle text-lg"></i>
+                <span id="sheet-save-btn-text">حفظ في سجل الشهر</span>
+            </button>
+        </div>
+
+        <!-- ==================== 2. نافذة إدارة دخل الشهر (الراتب + مصادر إضافية) ==================== -->
+        <div id="income-sheet" class="bottom-sheet absolute inset-x-0 bottom-0 bg-white rounded-t-[32px] p-5 z-40 shadow-2xl border-t border-slate-100 max-h-[90%] overflow-y-auto no-scrollbar">
+            <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-3"></div>
+
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-800">إدارة دخل <span id="income-sheet-month" class="text-emerald-600">ديسمبر 2026</span></h3>
+                    <p class="text-[11px] text-slate-500">سجّل الراتب الأساسي وأي مصادر دخل إضافية لهذا الشهر</p>
+                </div>
+                <button onclick="closeAllSheets()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="ph-bold ph-x text-sm"></i>
+                </button>
+            </div>
+
+            <!-- 1. الراتب الأساسي للشهر -->
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2 mb-3">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                        <i class="ph-fill ph-money text-emerald-600 text-base"></i>
+                        <span>الراتب الأساسي للشهر</span>
+                    </label>
+                    <button onclick="copySalaryFromPreviousMonth()" class="text-[10px] font-extrabold text-android-primary hover:underline">
+                        نسخ من الشهر السابق
+                    </button>
+                </div>
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <input type="number" id="base-salary-input" value="15000" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:border-emerald-500">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">ر.س</span>
+                    </div>
+                    <button onclick="saveBaseSalary()" class="android-ripple bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold shrink-0">
+                        حفظ الراتب
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. إضافة مصدر دخل إضافي لهذا الشهر -->
+            <div class="bg-blue-50/60 p-3.5 rounded-2xl border border-blue-100 space-y-2.5 mb-3">
+                <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                    <i class="ph-fill ph-plus-circle text-android-primary text-base"></i>
+                    <span>إضافة دخل إضافي لهذا الشهر (مكافأة، عمل إضافي...)</span>
+                </span>
+                <div class="grid grid-cols-12 gap-2">
+                    <input type="text" id="extra-income-title" placeholder="المصدر (مثلاً: مكافأة)" class="col-span-7 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-android-primary">
+                    <input type="number" id="extra-income-amount" placeholder="المبلغ" class="col-span-5 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-android-primary">
+                </div>
+                <button onclick="addExtraIncomeItem()" class="android-ripple w-full bg-android-primary text-white py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
+                    <i class="ph-bold ph-plus"></i>
+                    <span>إضافة إلى دخل الشهر</span>
+                </button>
+            </div>
+
+            <!-- قائمة مصادر الدخل الإضافية المسجلة لهذا الشهر -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-700">مصادر الدخل الإضافية المسجلة:</span>
+                    <span id="income-sheet-total-badge" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">الإجمالي: 16,500 ر.س</span>
+                </div>
+                <div id="extra-incomes-manage-list" class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 3. نافذة اختيار الشهر / بدء شهر جديد ==================== -->
+        <div id="month-picker-modal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-5">
+            <div class="bg-white w-full rounded-[28px] p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-800">اختر الشهر أو ابدأ شهراً جديداً</h3>
+                    <button onclick="closeMonthPickerModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                        <i class="ph-bold ph-x text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- قائمة الشهور المسجلة + الشهور المقترحة -->
+                <div id="months-list-container" class="space-y-2 max-h-64 overflow-y-auto no-scrollbar"></div>
+
+                <!-- فتح شهر محدد بالاختيار -->
+                <div class="pt-2 border-t border-slate-100 space-y-2">
+                    <label class="text-[11px] font-bold text-slate-500 block">أو انتقل إلى أي شهر آخر:</label>
+                    <div class="flex gap-2">
+                        <input type="month" id="custom-month-input" value="2027-01" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
+                        <button onclick="jumpToCustomMonth()" class="android-ripple bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold">فتح الشهر</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- رسالة تأكيد سفلية (Toast) -->
+        <div id="android-toast" class="android-toast absolute bottom-24 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 z-50 whitespace-nowrap">
+            <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-base"></i>
+            <span id="toast-message" class="text-xs font-bold">تم الحفظ</span>
+        </div>
+
+    </div>
+
+    <!-- سكربت Firebase للمزامنة الفورية + منطق السجلات الشهرية -->
+    <script type="module">
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const STORAGE_KEY = 'masareef_bayt_monthly_v1';
+        const CUSTOM_FB_KEY = 'masareef_custom_firebase_cfg';
+        const REAL_CURRENT_MONTH = '2026-12';
+
+        const ARABIC_MONTHS = [
+            'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+            'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+        ];
+
+        const CATEGORIES = {
+            groceries:   { id: 'groceries',   name: 'مقاضي',   icon: 'ph-shopping-cart',      color: 'bg-emerald-500', softBg: 'bg-emerald-50', text: 'text-emerald-600' },
+            transport:   { id: 'transport',   name: 'وقود',    icon: 'ph-gas-pump',           color: 'bg-amber-500',   softBg: 'bg-amber-50',   text: 'text-amber-600' },
+            dining:      { id: 'dining',      name: 'مطاعم',   icon: 'ph-fork-knife',         color: 'bg-orange-500',  softBg: 'bg-orange-50',  text: 'text-orange-600' },
+            housing:     { id: 'housing',     name: 'فواتير',  icon: 'ph-receipt',            color: 'bg-blue-600',    softBg: 'bg-blue-50',    text: 'text-blue-600' },
+            children:    { id: 'children',    name: 'أطفال',   icon: 'ph-baby',               color: 'bg-purple-500',  softBg: 'bg-purple-50',  text: 'text-purple-600' },
+            health:      { id: 'health',      name: 'صحة',     icon: 'ph-heartbeat',          color: 'bg-rose-500',    softBg: 'bg-rose-50',    text: 'text-rose-600' },
+            maintenance: { id: 'maintenance', name: 'صيانة',   icon: 'ph-wrench',             color: 'bg-cyan-600',    softBg: 'bg-cyan-50',    text: 'text-cyan-600' },
+            other:       { id: 'other',       name: 'أخرى',    icon: 'ph-dots-three-circle',  color: 'bg-slate-600',   softBg: 'bg-slate-100',  text: 'text-slate-600' }
+        };
+
+        const DEFAULT_STATE = {
+            activeMonth: '2026-12',
+            selectedCategory: 'groceries',
+            keypadString: '0',
+            editingExpenseId: null,
+            activeTab: 'home',
+            activeFilter: 'all',
+            userRole: 'أنا',
+            familyCode: '',
+            months: {
+                '2026-11': {
+                    baseSalary: 15000,
+                    extraIncomes: [
+                        { id: 1101, title: 'بدل عمل إضافي', amount: 800, payer: 'أنا', date: '15 نوفمبر' }
+                    ],
+                    expenses: [
+                        { id: 201, category: 'housing', note: 'الإيجار الشهري + الكهرباء', amount: 5250, payer: 'أنا', time: '28 نوفمبر', isThisWeek: false, dayIndex: 0 },
+                        { id: 202, category: 'groceries', note: 'مقاضي البيت الشهرية', amount: 2150, payer: 'الزوجة', time: '22 نوفمبر', isThisWeek: false, dayIndex: 0 },
+                        { id: 203, category: 'transport', note: 'وقود وصيانة دورية للسيارة', amount: 740, payer: 'أنا', time: '18 نوفمبر', isThisWeek: false, dayIndex: 0 },
+                        { id: 204, category: 'children', note: 'مستلزمات المدارس والملابس', amount: 980, payer: 'الزوجة', time: '10 نوفمبر', isThisWeek: false, dayIndex: 0 }
+                    ]
+                },
+                '2026-12': {
+                    baseSalary: 15000,
+                    extraIncomes: [
+                        { id: 1201, title: 'مكافأة نهاية العام', amount: 1500, payer: 'أنا', date: '1 ديسمبر' }
+                    ],
+                    expenses: [
+                        { id: 1, category: 'groceries', note: 'مقاضي الأسبوع - سوبرماركت', amount: 420, payer: 'أنا', time: 'اليوم، 06:45 م', isThisWeek: true, dayIndex: 5 },
+                        { id: 2, category: 'transport', note: 'تعبئة وقود السيارة', amount: 135, payer: 'أنا', time: 'اليوم، 01:20 م', isThisWeek: true, dayIndex: 5 },
+                        { id: 3, category: 'dining', note: 'عشاء عائلي', amount: 210, payer: 'الزوجة', time: 'أمس، 09:15 م', isThisWeek: true, dayIndex: 4 },
+                        { id: 4, category: 'groceries', note: 'خضار وفواكه ومخبوزات', amount: 185, payer: 'الزوجة', time: 'الثلاثاء، 05:30 م', isThisWeek: true, dayIndex: 3 },
+                        { id: 5, category: 'health', note: 'صيدلية ومستلزمات طبية', amount: 290, payer: 'أنا', time: 'الاثنين، 08:00 م', isThisWeek: true, dayIndex: 2 },
+                        { id: 6, category: 'housing', note: 'فاتورة الكهرباء والإنترنت', amount: 890, payer: 'أنا', time: 'الأحد، 11:00 ص', isThisWeek: true, dayIndex: 1 },
+                        { id: 7, category: 'housing', note: 'الإيجار الشهري', amount: 4500, payer: 'أنا', time: '1 ديسمبر', isThisWeek: false, dayIndex: 0 },
+                        { id: 8, category: 'children', note: 'مستلزمات الأطفال', amount: 1320, payer: 'الزوجة', time: '1 ديسمبر', isThisWeek: false, dayIndex: 0 }
+                    ]
+                }
+            },
+            reminders: {
+                dailyEnabled: true,
+                dailyTime: '21:30',
+                smartSkip: true,
+                weeklyEnabled: true,
+                weeklyDay: 'الخميس',
+                weeklyTime: '22:00'
+            }
+        };
+
+        let appState = loadSavedState();
+        let deferredInstallPrompt = null;
+
+        // ==================== دوال مساعدة للشهور والحسابات ====================
+        function formatMonthArabic(monthKey) {
+            const [yearStr, monthStr] = monthKey.split('-');
+            const mIdx = parseInt(monthStr, 10) - 1;
+            const monthName = ARABIC_MONTHS[mIdx] || monthStr;
+            return `${monthName} ${yearStr}`;
+        }
+
+        function getAdjacentMonthKey(monthKey, delta) {
+            const [y, m] = monthKey.split('-').map(Number);
+            const date = new Date(y, m - 1 + delta, 1);
+            const ny = date.getFullYear();
+            const nm = String(date.getMonth() + 1).padStart(2, '0');
+            return `${ny}-${nm}`;
+        }
+
+        function ensureMonthData(monthKey) {
+            if (!appState.months[monthKey]) {
+                appState.months[monthKey] = {
+                    baseSalary: 0,
+                    extraIncomes: [],
+                    expenses: []
+                };
+            }
+            return appState.months[monthKey];
+        }
+
+        function getMonthTotals(monthKey) {
+            const mData = ensureMonthData(monthKey);
+            const baseSalary = Number(mData.baseSalary) || 0;
+            const extraTotal = (mData.extraIncomes || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const totalIncome = baseSalary + extraTotal;
+            const totalExpenses = (mData.expenses || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const remaining = totalIncome - totalExpenses;
+            return { mData, baseSalary, extraTotal, totalIncome, totalExpenses, remaining };
+        }
+
+        // ==================== التنقل بين الشهور ====================
+        window.navigateMonth = function(delta) {
+            const nextKey = getAdjacentMonthKey(appState.activeMonth, delta);
+            appState.activeMonth = nextKey;
+            ensureMonthData(nextKey);
+            saveStateLocalOnly();
+            renderAll();
+            showToast(`تم الانتقال إلى ${formatMonthArabic(nextKey)}`, 'ph-calendar-blank', 'text-emerald-400');
+        };
+
+        window.selectMonth = function(monthKey) {
+            appState.activeMonth = monthKey;
+            ensureMonthData(monthKey);
+            saveStateLocalOnly();
+            closeMonthPickerModal();
+            renderAll();
+            showToast(`عرض سجل ${formatMonthArabic(monthKey)}`, 'ph-calendar-check', 'text-emerald-400');
+        };
+
+        window.openMonthPickerModal = function() {
+            const container = document.getElementById('months-list-container');
+            container.innerHTML = '';
+
+            // جمع الشهور الموجودة + الشهر القادم المقترح لبدء شهر جديد
+            const nextMonthKey = getAdjacentMonthKey(REAL_CURRENT_MONTH, 1);
+            const allKeys = Array.from(new Set([
+                ...Object.keys(appState.months),
+                REAL_CURRENT_MONTH,
+                nextMonthKey
+            ])).sort().reverse();
+
+            allKeys.forEach(key => {
+                const { totalIncome, totalExpenses, remaining } = getMonthTotals(key);
+                const isSelected = key === appState.activeMonth;
+                const isCurrent = key === REAL_CURRENT_MONTH;
+                const isEmpty = totalIncome === 0 && totalExpenses === 0;
+
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.onclick = () => selectMonth(key);
+                row.className = `android-ripple w-full p-3 rounded-2xl border text-right flex items-center justify-between transition ${
+                    isSelected
+                    ? 'bg-emerald-50 border-emerald-500 shadow-sm'
+                    : 'bg-slate-50/80 border-slate-200/80 hover:bg-slate-100'
+                }`;
+
+                row.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-extrabold text-slate-800">${formatMonthArabic(key)}</span>
+                            ${isCurrent ? '<span class="text-[9px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-md">الحالي</span>' : ''}
+                            ${isEmpty ? '<span class="text-[9px] font-extrabold bg-blue-100 text-android-primary px-1.5 py-0.5 rounded-md">شهر جديد</span>' : ''}
+                        </div>
+                        <span class="text-[10px] text-slate-500 font-semibold mt-0.5 block">
+                            ${isEmpty ? 'اضغط لبدء تسجيل دخل ومصاريف هذا الشهر' : `الدخل: ${totalIncome.toLocaleString('en-US')} • المصروفات: ${totalExpenses.toLocaleString('en-US')}`}
+                        </span>
+                    </div>
+                    <div class="text-left">
+                        <span class="text-xs font-extrabold ${remaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${isEmpty ? '0 ر.س' : `${remaining.toLocaleString('en-US')} ر.س`}
+                        </span>
+                        <span class="text-[9px] text-slate-400 block">المتبقي</span>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById('custom-month-input').value = getAdjacentMonthKey(appState.activeMonth, 1);
+            document.getElementById('month-picker-modal').classList.remove('hidden');
+        };
+
+        window.closeMonthPickerModal = function() {
+            document.getElementById('month-picker-modal').classList.add('hidden');
+        };
+
+        window.jumpToCustomMonth = function() {
+            const val = document.getElementById('custom-month-input').value;
+            if (!val) return;
+            selectMonth(val);
+        };
+
+        // ==================== إدارة الدخل الشهري (الراتب + مصادر إضافية) ====================
+        window.openIncomeSheet = function() {
+            const { mData, baseSalary, totalIncome } = getMonthTotals(appState.activeMonth);
+            document.getElementById('income-sheet-month').textContent = formatMonthArabic(appState.activeMonth);
+            document.getElementById('base-salary-input').value = baseSalary || '';
+            document.getElementById('extra-income-title').value = '';
+            document.getElementById('extra-income-amount').value = '';
+            document.getElementById('income-sheet-total-badge').textContent = `الإجمالي: ${totalIncome.toLocaleString('en-US')} ر.س`;
+
+            renderExtraIncomesManageList(mData);
+
+            document.getElementById('sheet-backdrop').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('income-sheet').classList.add('open');
+            }, 10);
+        };
+
+        function renderExtraIncomesManageList(mData) {
+            const list = document.getElementById('extra-incomes-manage-list');
+            list.innerHTML = '';
+            const extras = mData.extraIncomes || [];
+            if (extras.length === 0) {
+                list.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">لا توجد مصادر دخل إضافية مسجلة لهذا الشهر.</p>`;
+                return;
+            }
+            extras.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70 flex items-center justify-between text-xs';
+                row.innerHTML = `
+                    <div>
+                        <span class="font-extrabold text-slate-800">${item.title}</span>
+                        <span class="text-[10px] text-slate-400 mr-1.5">(${item.payer || appState.userRole})</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-emerald-600">+${Number(item.amount).toLocaleString('en-US')} ر.س</span>
+                        <button onclick="deleteExtraIncome(${item.id})" class="text-slate-400 hover:text-rose-500">
+                            <i class="ph-bold ph-trash"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        window.saveBaseSalary = function() {
+            const val = parseFloat(document.getElementById('base-salary-input').value);
+            if (isNaN(val) || val < 0) {
+                showToast('أدخل قيمة راتب صحيحة', 'ph-warning', 'text-amber-400');
+                return;
+            }
+            const mData = ensureMonthData(appState.activeMonth);
+            mData.baseSalary = val;
+            saveAndSyncState();
+            const { totalIncome } = getMonthTotals(appState.activeMonth);
+            document.getElementById('income-sheet-total-badge').textContent = `الإجمالي: ${totalIncome.toLocaleString('en-US')} ر.س`;
+            renderAll();
+            showToast(`تم حفظ الراتب الأساسي لـ ${formatMonthArabic(appState.activeMonth)}`, 'ph-check-circle', 'text-emerald-400');
+        };
+
+        window.copySalaryFromPreviousMonth = function() {
+            const prevKey = getAdjacentMonthKey(appState.activeMonth, -1);
+            const prevData = appState.months[prevKey];
+            if (!prevData || !prevData.baseSalary) {
+                showToast('لا يوجد راتب مسجل في الشهر السابق', 'ph-info', 'text-amber-400');
+                return;
+            }
+            const mData = ensureMonthData(appState.activeMonth);
+            mData.baseSalary = prevData.baseSalary;
+            document.getElementById('base-salary-input').value = prevData.baseSalary;
+            saveAndSyncState();
+            renderAll();
+            showToast(`تم نسخ الراتب (${prevData.baseSalary.toLocaleString('en-US')} ر.س) من ${formatMonthArabic(prevKey)}`, 'ph-copy', 'text-emerald-400');
+        };
+
+        window.addExtraIncomeItem = function() {
+            const title = document.getElementById('extra-income-title').value.trim();
+            const amount = parseFloat(document.getElementById('extra-income-amount').value);
+            if (!title || !amount || amount <= 0) {
+                showToast('اكتب اسم المصدر والمبلغ الإضافي', 'ph-warning', 'text-amber-400');
+                return;
+            }
+            const mData = ensureMonthData(appState.activeMonth);
+            mData.extraIncomes.push({
+                id: Date.now(),
+                title,
+                amount,
+                payer: appState.userRole,
+                date: formatMonthArabic(appState.activeMonth)
+            });
+            document.getElementById('extra-income-title').value = '';
+            document.getElementById('extra-income-amount').value = '';
+            saveAndSyncState();
+            const { totalIncome } = getMonthTotals(appState.activeMonth);
+            document.getElementById('income-sheet-total-badge').textContent = `الإجمالي: ${totalIncome.toLocaleString('en-US')} ر.س`;
+            renderExtraIncomesManageList(mData);
+            renderAll();
+            showToast(`تمت إضافة ${amount.toLocaleString('en-US')} ر.س (${title})`, 'ph-plus-circle', 'text-emerald-400');
+        };
+
+        window.deleteExtraIncome = function(id) {
+            const mData = ensureMonthData(appState.activeMonth);
+            mData.extraIncomes = mData.extraIncomes.filter(i => i.id !== id);
+            saveAndSyncState();
+            const { totalIncome } = getMonthTotals(appState.activeMonth);
+            document.getElementById('income-sheet-total-badge').textContent = `الإجمالي: ${totalIncome.toLocaleString('en-US')} ر.س`;
+            renderExtraIncomesManageList(mData);
+            renderAll();
+            showToast('تم حذف بند الدخل الإضافي', 'ph-trash', 'text-rose-400');
+        };
+
+        // ==================== تهيئة Firebase للمزامنة الفورية ====================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeFamilySnapshot = null;
+        let isApplyingRemoteUpdate = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'masareef-albayt-monthly';
+
+        function resolveFirebaseConfig() {
+            const customRaw = localStorage.getItem(CUSTOM_FB_KEY);
+            if (customRaw) {
+                try {
+                    const parsed = JSON.parse(customRaw);
+                    if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+                } catch (e) {}
+            }
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    return JSON.parse(__firebase_config);
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        async function initCloudSync() {
+            try {
+                const firebaseConfig = resolveFirebaseConfig();
+                if (!firebaseConfig) {
+                    updateSyncUI('local');
+                    return;
+                }
+
+                const existingApps = getApps();
+                for (const a of existingApps) {
+                    await deleteApp(a);
+                }
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !localStorage.getItem(CUSTOM_FB_KEY)) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlFamilyCode = urlParams.get('family');
+                if (urlFamilyCode && urlFamilyCode.trim()) {
+                    appState.familyCode = urlFamilyCode.trim().toUpperCase();
+                    saveStateLocalOnly();
+                }
+
+                if (appState.familyCode) {
+                    subscribeToFamilyRoom(appState.familyCode);
+                } else {
+                    updateSyncUI('ready');
+                }
+            } catch (err) {
+                updateSyncUI(appState.familyCode ? 'local_room' : 'local');
+            }
+        }
+
+        const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('masareef_monthly_channel') : null;
+        if (localChannel) {
+            localChannel.onmessage = (event) => {
+                const payload = event.data;
+                if (payload && appState.familyCode && payload.familyCode === appState.familyCode && payload.months) {
+                    appState.months = payload.months;
+                    saveStateLocalOnly();
+                    renderAll();
+                }
+            };
+        }
+
+        function getFamilyDocRef(code) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'family_monthly_ledgers', code.toUpperCase());
+        }
+
+        function subscribeToFamilyRoom(code) {
+            if (!code) return;
+            if (!db || !currentUser) {
+                updateSyncUI('local_room');
+                return;
+            }
+            if (unsubscribeFamilySnapshot) unsubscribeFamilySnapshot();
+
+            updateSyncUI('syncing');
+            const docRef = getFamilyDocRef(code);
+
+            unsubscribeFamilySnapshot = onSnapshot(docRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const remoteData = snapshot.data();
+                    if (remoteData.months && typeof remoteData.months === 'object') {
+                        isApplyingRemoteUpdate = true;
+                        appState.months = remoteData.months;
+                        saveStateLocalOnly();
+                        renderAll();
+                        isApplyingRemoteUpdate = false;
+                    }
+                }
+                updateSyncUI('connected');
+            }, () => {
+                updateSyncUI('local_room');
+            });
+        }
+
+        async function pushStateToCloud() {
+            if (!appState.familyCode || isApplyingRemoteUpdate) return;
+
+            if (localChannel) {
+                localChannel.postMessage({
+                    familyCode: appState.familyCode,
+                    months: appState.months
+                });
+            }
+
+            if (!db || !currentUser) return;
+            try {
+                updateSyncUI('syncing');
+                const docRef = getFamilyDocRef(appState.familyCode);
+                await setDoc(docRef, {
+                    months: appState.months,
+                    updatedAt: Date.now(),
+                    updatedBy: appState.userRole
+                }, { merge: true });
+                updateSyncUI('connected');
+            } catch (err) {
+                updateSyncUI('local_room');
+            }
+        }
+
+        function updateSyncUI(status) {
+            const pill = document.getElementById('sync-status-pill');
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-status-text');
+            const homeBadge = document.getElementById('family-room-badge');
+            const miniCode = document.getElementById('family-room-code-mini');
+            const activeBox = document.getElementById('active-family-box');
+            const joinBox = document.getElementById('join-family-box');
+            const codeDisplay = document.getElementById('active-family-code-display');
+            const cloudLabel = document.getElementById('cloud-connection-label');
+            const cloudBadge = document.getElementById('cloud-badge');
+
+            if (appState.familyCode) {
+                homeBadge.classList.remove('hidden');
+                miniCode.textContent = appState.familyCode;
+                activeBox.classList.remove('hidden');
+                joinBox.classList.add('hidden');
+                codeDisplay.textContent = appState.familyCode;
+            } else {
+                homeBadge.classList.add('hidden');
+                activeBox.classList.add('hidden');
+                joinBox.classList.remove('hidden');
+            }
+
+            if (status === 'connected') {
+                pill.className = 'cursor-pointer inline-flex items-center gap-1 text-[10px] font-extrabold text-android-primary bg-blue-50 px-2 py-0.5 rounded-full';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-android-primary animate-pulse';
+                text.textContent = 'متصل سحابياً';
+                cloudLabel.textContent = `متزامن لحظياً مع الأسرة (${appState.familyCode})`;
+                cloudBadge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+                cloudBadge.textContent = 'متصل سحابياً';
+            } else if (status === 'syncing') {
+                pill.className = 'cursor-pointer inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping';
+                text.textContent = 'جاري المزامنة...';
+            } else if (status === 'local_room') {
+                pill.className = 'cursor-pointer inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500';
+                text.textContent = `كود ${appState.familyCode}`;
+                cloudLabel.textContent = `الكود نشط (${appState.familyCode})`;
+                cloudBadge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-blue-100 text-android-primary';
+                cloudBadge.textContent = 'كود نشط';
+            } else {
+                pill.className = 'cursor-pointer inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+                text.textContent = 'محفوظ محلياً';
+                cloudLabel.textContent = 'أنشئ كوداً عائلياً لمشاركة الميزانية مع شريك الحياة';
+                cloudBadge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500';
+                cloudBadge.textContent = 'محلي';
+            }
+        }
+
+        window.createNewFamilyRoom = async function() {
+            const newCode = `FAM-${Math.floor(1000 + Math.random() * 9000)}`;
+            appState.familyCode = newCode;
+            saveStateLocalOnly();
+            if (db && currentUser) {
+                await pushStateToCloud();
+                subscribeToFamilyRoom(newCode);
+            } else {
+                updateSyncUI('local_room');
+            }
+            showToast(`تم إنشاء الكود العائلي: ${newCode}`, 'ph-cloud-check', 'text-emerald-400');
+        };
+
+        window.joinExistingFamilyRoom = async function() {
+            const input = document.getElementById('join-code-input');
+            const code = input.value.trim().toUpperCase();
+            if (!code || code.length < 4) {
+                showToast('أدخل كود عائلي صحيح (مثلاً FAM-8492)', 'ph-warning-circle', 'text-amber-400');
+                return;
+            }
+            appState.familyCode = code;
+            input.value = '';
+            saveStateLocalOnly();
+
+            if (db && currentUser) {
+                try {
+                    updateSyncUI('syncing');
+                    const docRef = getFamilyDocRef(code);
+                    const snap = await getDoc(docRef);
+                    if (snap.exists() && snap.data().months) {
+                        appState.months = snap.data().months;
+                        showToast(`تم الربط ومزامنة السجلات (${code})`, 'ph-check-circle', 'text-emerald-400');
+                    } else {
+                        await pushStateToCloud();
+                        showToast(`تم إنشاء وربط الكود (${code})`, 'ph-check-circle', 'text-emerald-400');
+                    }
+                    saveStateLocalOnly();
+                    renderAll();
+                    subscribeToFamilyRoom(code);
+                } catch (e) {
+                    updateSyncUI('local_room');
+                }
+            } else {
+                updateSyncUI('local_room');
+                showToast(`تم تفعيل الكود (${code})`, 'ph-check-circle', 'text-emerald-400');
+            }
+        };
+
+        window.leaveFamilyRoom = function() {
+            if (unsubscribeFamilySnapshot) {
+                unsubscribeFamilySnapshot();
+                unsubscribeFamilySnapshot = null;
+            }
+            appState.familyCode = '';
+            saveStateLocalOnly();
+            updateSyncUI(db && currentUser ? 'ready' : 'local');
+            showToast('تم فصل المزامنة والعودة للحفظ المحلي', 'ph-cloud-slash', 'text-amber-400');
+        };
+
+        window.copyFamilyCode = function() {
+            if (!appState.familyCode) return;
+            copyTextFallback(appState.familyCode);
+            showToast(`تم نسخ الكود: ${appState.familyCode}`, 'ph-copy', 'text-emerald-400');
+        };
+
+        window.shareFamilyInviteWhatsApp = function() {
+            if (!appState.familyCode) return;
+            const baseUrl = window.location.href.split('?')[0];
+            const inviteUrl = `${baseUrl}?family=${encodeURIComponent(appState.familyCode)}`;
+            const msg = [
+                '🏠 *دعوة لمزامنة مصاريف البيت*',
+                `كود الأسرة المشترك: *${appState.familyCode}*`,
+                'افتح الرابط أو أدخل الكود في تبويب المزامنة لمتابعة مصاريف البيت لحظياً معاً:',
+                inviteUrl
+            ].join('\n');
+
+            if (navigator.share) {
+                navigator.share({ title: 'مزامنة مصاريف البيت', text: msg }).catch(() => {});
+            } else {
+                copyTextFallback(msg);
+                showToast('تم نسخ رسالة الدعوة والكود للصق في واتساب', 'ph-whatsapp-logo', 'text-emerald-400');
+            }
+        };
+
+        window.toggleCustomFirebaseBox = function() {
+            const box = document.getElementById('custom-firebase-box');
+            const chev = document.getElementById('fb-chevron');
+            const isHidden = box.classList.contains('hidden');
+            box.classList.toggle('hidden');
+            chev.className = isHidden ? 'ph-bold ph-caret-up' : 'ph-bold ph-caret-down';
+        };
+
+        window.saveCustomFirebaseConfig = async function() {
+            const raw = document.getElementById('custom-firebase-input').value.trim();
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.apiKey || !parsed.projectId) {
+                    showToast('تأكد من وجود apiKey و projectId', 'ph-warning', 'text-amber-400');
+                    return;
+                }
+                localStorage.setItem(CUSTOM_FB_KEY, JSON.stringify(parsed));
+                await initCloudSync();
+                showToast('تم حفظ إعدادات Firebase والاتصال', 'ph-cloud-check', 'text-emerald-400');
+            } catch (e) {
+                showToast('صيغة JSON غير صحيحة', 'ph-warning', 'text-rose-400');
+            }
+        };
+
+        window.clearCustomFirebaseConfig = async function() {
+            localStorage.removeItem(CUSTOM_FB_KEY);
+            document.getElementById('custom-firebase-input').value = '';
+            await initCloudSync();
+            showToast('تم مسح إعدادات Firebase المخصصة', 'ph-trash', 'text-amber-400');
+        };
+
+        // ==================== اسم المستخدم والحفظ المحلي ====================
+        window.saveDeviceUserName = function() {
+            const val = document.getElementById('device-user-name-input').value.trim();
+            if (!val) return;
+            appState.userRole = val;
+            saveStateLocalOnly();
+            syncUserRoleUI();
+            showToast(`تم حفظ الاسم: ${val}`, 'ph-user-check', 'text-emerald-400');
+        };
+
+        window.quickSetUserName = function(name) {
+            appState.userRole = name;
+            saveStateLocalOnly();
+            syncUserRoleUI();
+            showToast(`تم تعيين الاسم إلى: ${name}`, 'ph-user-check', 'text-emerald-400');
+        };
+
+        function syncUserRoleUI() {
+            document.getElementById('device-user-name-input').value = appState.userRole;
+            document.getElementById('header-user-name').textContent = appState.userRole;
+            document.getElementById('quick-payer-input').value = appState.userRole;
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(DEFAULT_STATE);
+                const parsed = JSON.parse(raw);
+                return {
+                    ...structuredClone(DEFAULT_STATE),
+                    ...parsed,
+                    months: parsed.months || structuredClone(DEFAULT_STATE.months),
+                    reminders: {
+                        ...DEFAULT_STATE.reminders,
+                        ...(parsed.reminders || {})
+                    }
+                };
+            } catch (e) {
+                return structuredClone(DEFAULT_STATE);
+            }
+        }
+
+        function saveStateLocalOnly() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+        }
+
+        function saveAndSyncState() {
+            saveStateLocalOnly();
+            pushStateToCloud();
+        }
+
+        // ==================== تهيئة PWA ====================
+        function setupDynamicPWA() {
+            try {
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#059669"/><text x="96" y="118" font-size="84" text-anchor="middle" fill="#ffffff" font-family="sans-serif">🏠</text></svg>`;
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+                const manifest = {
+                    name: 'مصاريف البيت',
+                    short_name: 'مصاريف البيت',
+                    description: 'تطبيق السجلات الشهرية والتقارير المفصلة لمصاريف البيت',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#F2F5F9',
+                    theme_color: '#059669',
+                    dir: 'rtl',
+                    lang: 'ar',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+                    ]
+                };
+
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (e) {}
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        window.handleInstallApp = async function() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice.outcome === 'accepted') {
+                    showToast('تمت إضافة أيقونة التطبيق على الشاشة الرئيسية', 'ph-check-circle', 'text-emerald-400');
+                }
+                deferredInstallPrompt = null;
+            } else {
+                showToast('من قائمة المتصفح (⋮) اختر "الإضافة إلى الشاشة الرئيسية"', 'ph-info', 'text-emerald-400');
+            }
+        };
+
+        // ==================== تحديث الواجهة الرئيسية ====================
+        window.setExpenseFilter = function(filterKey) {
+            appState.activeFilter = filterKey;
+            document.querySelectorAll('.filter-chip').forEach(btn => {
+                btn.className = 'filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200';
+            });
+            const activeBtn = document.getElementById(`filter-${filterKey}`);
+            if (activeBtn) {
+                activeBtn.className = 'filter-chip shrink-0 px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-800 text-white';
+            }
+            renderDashboard();
+        };
+
+        function renderAll() {
+            renderMonthHeader();
+            renderDashboard();
+            renderMonthlyReport();
+            renderWeeklySection();
+        }
+
+        function renderMonthHeader() {
+            const label = formatMonthArabic(appState.activeMonth);
+            document.getElementById('current-month-label').textContent = label;
+            document.getElementById('home-subtitle-month').textContent = label;
+            document.getElementById('hero-month-name').textContent = label;
+            document.getElementById('list-month-title').textContent = label;
+            document.getElementById('report-month-subtitle').textContent = label;
+
+            const badge = document.getElementById('current-month-badge');
+            if (appState.activeMonth === REAL_CURRENT_MONTH) {
+                badge.textContent = 'الحالي';
+                badge.className = 'text-[9px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-md';
+            } else if (appState.activeMonth < REAL_CURRENT_MONTH) {
+                badge.textContent = 'سابق';
+                badge.className = 'text-[9px] font-extrabold bg-slate-600 text-white px-1.5 py-0.5 rounded-md';
+            } else {
+                badge.textContent = 'قادم';
+                badge.className = 'text-[9px] font-extrabold bg-android-primary text-white px-1.5 py-0.5 rounded-md';
+            }
+        }
+
+        function renderDashboard() {
+            const { mData, baseSalary, extraTotal, totalIncome, totalExpenses, remaining } = getMonthTotals(appState.activeMonth);
+            const percent = totalIncome > 0 ? Math.min(Math.round((totalExpenses / totalIncome) * 100), 100) : (totalExpenses > 0 ? 100 : 0);
+
+            document.getElementById('display-income').textContent = totalIncome.toLocaleString('en-US');
+            document.getElementById('display-total-spent').textContent = totalExpenses.toLocaleString('en-US');
+            document.getElementById('remaining-amount').textContent = remaining.toLocaleString('en-US');
+            document.getElementById('spent-percentage').textContent = `${percent}%`;
+
+            const miniBreakdown = document.getElementById('income-breakdown-mini');
+            if (extraTotal > 0) {
+                miniBreakdown.textContent = `راتب ${baseSalary.toLocaleString('en-US')} + إضافي ${extraTotal.toLocaleString('en-US')}`;
+            } else {
+                miniBreakdown.textContent = `الراتب: ${baseSalary.toLocaleString('en-US')} ر.س`;
+            }
+
+            // بطاقة مساعد بداية الشهر الجديد عند عدم وجود دخل ومصاريف
+            const emptyCard = document.getElementById('empty-month-assistant');
+            if (totalIncome === 0 && (mData.expenses || []).length === 0) {
+                emptyCard.classList.remove('hidden');
+                document.getElementById('empty-month-title').textContent = formatMonthArabic(appState.activeMonth);
+            } else {
+                emptyCard.classList.add('hidden');
+            }
+
+            // شريط التقدم الملون
+            const progressBar = document.getElementById('budget-progress-bar');
+            const remainingEl = document.getElementById('remaining-amount');
+            const statusBadge = document.getElementById('budget-status-badge');
+
+            progressBar.style.width = `${percent}%`;
+
+            if (totalIncome === 0 && totalExpenses === 0) {
+                progressBar.className = 'h-full rounded-full bg-slate-500 transition-all duration-500';
+                remainingEl.className = 'text-3xl font-extrabold tracking-tight text-slate-300';
+                statusBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-700 text-slate-300';
+                statusBadge.textContent = 'شهر جديد';
+            } else if (percent < 75) {
+                progressBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-500';
+                remainingEl.className = 'text-3xl font-extrabold tracking-tight text-emerald-400';
+                statusBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                statusBadge.textContent = 'وضع آمن';
+            } else if (percent < 95) {
+                progressBar.className = 'h-full rounded-full bg-amber-400 transition-all duration-500';
+                remainingEl.className = 'text-3xl font-extrabold tracking-tight text-amber-300';
+                statusBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                statusBadge.textContent = 'انتبه للصرف';
+            } else {
+                progressBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-500';
+                remainingEl.className = 'text-3xl font-extrabold tracking-tight text-rose-400';
+                statusBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                statusBadge.textContent = remaining < 0 ? 'تجاوزت الدخل!' : 'اقتربت من الحد';
+            }
+
+            // فلترة وبحث مصاريف الشهر الحالي فقط
+            const searchQuery = (document.getElementById('expense-search-input').value || '').trim().toLowerCase();
+            const filteredExpenses = (mData.expenses || []).filter(item => {
+                if (appState.activeFilter === 'me' && item.payer !== appState.userRole && item.payer !== 'أنا') return false;
+                if (appState.activeFilter === 'partner' && (item.payer === appState.userRole || item.payer === 'أنا')) return false;
+                if (!['all', 'me', 'partner'].includes(appState.activeFilter) && item.category !== appState.activeFilter) return false;
+                if (searchQuery) {
+                    const catName = (CATEGORIES[item.category] || CATEGORIES.other).name;
+                    const haystack = `${item.note || ''} ${catName} ${item.payer || ''}`.toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('expenses-count-badge').textContent = `${filteredExpenses.length} عمليات`;
+
+            const listContainer = document.getElementById('expenses-list');
+            listContainer.innerHTML = '';
+
+            if (filteredExpenses.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white p-6 rounded-3xl text-center text-xs text-slate-400 border border-slate-100">
+                        لا توجد مصروفات مسجلة في ${formatMonthArabic(appState.activeMonth)} مطابقة للبحث.
+                    </div>
+                `;
+            } else {
+                filteredExpenses.forEach(item => {
+                    const cat = CATEGORIES[item.category] || CATEGORIES.other;
+                    const payerLabel = item.payer || 'أنا';
+                    const isMe = payerLabel === appState.userRole || payerLabel === 'أنا';
+                    const payerBadgeClass = isMe
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200/70'
+                        : 'bg-blue-50 text-android-primary border-blue-200/70';
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between gap-3';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-2xl ${cat.softBg} ${cat.text} flex items-center justify-center shrink-0">
+                                <i class="ph-fill ${cat.icon} text-xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="text-xs font-extrabold text-slate-800 truncate">${item.note || cat.name}</h4>
+                                    <span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border ${payerBadgeClass}">${payerLabel}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[10px] font-bold ${cat.text}">${cat.name}</span>
+                                    <span class="text-[10px] text-slate-300">•</span>
+                                    <span class="text-[10px] text-slate-400">${item.time}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-xs font-extrabold text-slate-900">-${Number(item.amount).toLocaleString('en-US')} <span class="text-[10px] font-normal text-slate-400">ر.س</span></span>
+                            <button onclick="editExpense(${item.id})" title="تعديل" class="w-7 h-7 rounded-xl text-slate-300 hover:text-android-primary hover:bg-blue-50 flex items-center justify-center transition">
+                                <i class="ph-bold ph-pencil-simple text-sm"></i>
+                            </button>
+                            <button onclick="deleteExpense(${item.id})" title="حذف" class="w-7 h-7 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center transition">
+                                <i class="ph-bold ph-trash text-sm"></i>
+                            </button>
+                        </div>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            }
+        }
+
+        // ==================== شاشة التقرير الشهري المفصل لكل شهر ====================
+        function renderMonthlyReport() {
+            const { mData, baseSalary, extraTotal, totalIncome, totalExpenses, remaining } = getMonthTotals(appState.activeMonth);
+            const expenseRatio = totalIncome > 0 ? Math.round((totalExpenses / totalIncome) * 100) : 0;
+            const savingsRate = totalIncome > 0 ? Math.round((remaining / totalIncome) * 100) : 0;
+
+            document.getElementById('report-base-salary').textContent = `${baseSalary.toLocaleString('en-US')} ر.س`;
+            document.getElementById('report-extra-count').textContent = (mData.extraIncomes || []).length;
+            document.getElementById('report-extra-total').textContent = `+${extraTotal.toLocaleString('en-US')} ر.س`;
+            document.getElementById('report-total-income').textContent = `${totalIncome.toLocaleString('en-US')} ر.س`;
+            document.getElementById('report-total-expenses').textContent = `${totalExpenses.toLocaleString('en-US')} ر.س`;
+            document.getElementById('report-expense-ratio').textContent = `${expenseRatio}% من الدخل`;
+
+            // عرض تفاصيل مصادر الدخل الإضافية
+            const extraListEl = document.getElementById('report-extra-incomes-list');
+            extraListEl.innerHTML = '';
+            (mData.extraIncomes || []).forEach(ext => {
+                const line = document.createElement('div');
+                line.className = 'flex items-center justify-between text-slate-500';
+                line.innerHTML = `<span>• ${ext.title} (${ext.payer || 'أنا'})</span><span class="font-bold text-emerald-600">+${Number(ext.amount).toLocaleString('en-US')} ر.س</span>`;
+                extraListEl.appendChild(line);
+            });
+
+            // بطاقة الفائض أو العجز
+            const netCard = document.getElementById('report-net-card');
+            const netLabel = document.getElementById('report-net-label');
+            const netAmount = document.getElementById('report-net-amount');
+            const savingsRateEl = document.getElementById('report-savings-rate');
+            const surplusBadge = document.getElementById('report-surplus-badge');
+
+            if (remaining >= 0) {
+                netCard.className = 'bg-emerald-50/70 border border-emerald-100 p-3 rounded-2xl';
+                netLabel.className = 'text-[11px] font-bold text-emerald-700 block';
+                netLabel.textContent = 'صافي الفائض (الادخار)';
+                netAmount.className = 'text-base font-extrabold text-emerald-700 mt-1 block';
+                netAmount.textContent = `+${remaining.toLocaleString('en-US')} ر.س`;
+                savingsRateEl.className = 'text-[10px] text-emerald-600 font-semibold';
+                savingsRateEl.textContent = `نسبة الادخار ${savingsRate}%`;
+                surplusBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+                surplusBadge.textContent = `فائض +${savingsRate}%`;
+            } else {
+                netCard.className = 'bg-rose-50/90 border border-rose-200 p-3 rounded-2xl';
+                netLabel.className = 'text-[11px] font-bold text-rose-700 block';
+                netLabel.textContent = 'عجز الشهر';
+                netAmount.className = 'text-base font-extrabold text-rose-700 mt-1 block';
+                netAmount.textContent = `${remaining.toLocaleString('en-US')} ر.س`;
+                savingsRateEl.className = 'text-[10px] text-rose-600 font-semibold';
+                savingsRateEl.textContent = `تجاوز الدخل بـ ${Math.abs(remaining).toLocaleString('en-US')} ر.س`;
+                surplusBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+                surplusBadge.textContent = 'عجز شهري';
+            }
+
+            // مقارنة مع الشهر السابق
+            const prevKey = getAdjacentMonthKey(appState.activeMonth, -1);
+            const prevData = appState.months[prevKey];
+            const momText = document.getElementById('mom-text');
+            const momIcon = document.getElementById('mom-icon');
+            if (prevData && (prevData.expenses || []).length > 0) {
+                const prevExpenses = prevData.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+                const diff = totalExpenses - prevExpenses;
+                if (diff < 0) {
+                    momIcon.className = 'ph-fill ph-trend-down text-emerald-400 text-lg';
+                    momText.textContent = `مصاريفك أقل من ${formatMonthArabic(prevKey)} بمقدار ${Math.abs(diff).toLocaleString('en-US')} ر.س`;
+                } else if (diff > 0) {
+                    momIcon.className = 'ph-fill ph-trend-up text-amber-400 text-lg';
+                    momText.textContent = `مصاريفك أعلى من ${formatMonthArabic(prevKey)} بمقدار ${diff.toLocaleString('en-US')} ر.س`;
+                } else {
+                    momIcon.className = 'ph-fill ph-equals text-blue-400 text-lg';
+                    momText.textContent = `مصاريفك مطابقة تماماً لشهر ${formatMonthArabic(prevKey)}`;
+                }
+            } else {
+                momIcon.className = 'ph-fill ph-info text-blue-400 text-lg';
+                momText.textContent = `لا توجد مصاريف مسجلة في ${formatMonthArabic(prevKey)} للمقارنة`;
+            }
+
+            // تفصيل المصاريف حسب الفئات
+            const catBreakdownEl = document.getElementById('report-categories-breakdown');
+            catBreakdownEl.innerHTML = '';
+            const catTotals = {};
+            (mData.expenses || []).forEach(e => {
+                catTotals[e.category] = (catTotals[e.category] || 0) + (Number(e.amount) || 0);
+            });
+
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+            if (sortedCats.length === 0) {
+                catBreakdownEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">لا توجد مصاريف في هذا الشهر لعرض توزيعها.</p>`;
+            } else {
+                sortedCats.forEach(([catId, amt]) => {
+                    const cat = CATEGORIES[catId] || CATEGORIES.other;
+                    const pctOfExpenses = totalExpenses > 0 ? Math.round((amt / totalExpenses) * 100) : 0;
+                    const pctOfIncome = totalIncome > 0 ? Math.round((amt / totalIncome) * 100) : 0;
+
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'space-y-1';
+                    itemEl.innerHTML = `
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg ${cat.softBg} ${cat.text} flex items-center justify-center">
+                                    <i class="ph-fill ${cat.icon} text-sm"></i>
+                                </span>
+                                <span class="font-extrabold text-slate-800">${cat.name}</span>
+                            </div>
+                            <div class="text-left">
+                                <span class="font-extrabold text-slate-900">${amt.toLocaleString('en-US')} ر.س</span>
+                                <span class="text-[10px] font-bold text-slate-400 mr-1">(${pctOfExpenses}% من الصرف${totalIncome > 0 ? ` • ${pctOfIncome}% من الدخل` : ''})</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${cat.color} rounded-full" style="width: ${pctOfExpenses}%"></div>
+                        </div>
+                    `;
+                    catBreakdownEl.appendChild(itemEl);
+                });
+            }
+
+            // توزيع الصرف حسب أفراد الأسرة
+            const membersEl = document.getElementById('report-members-breakdown');
+            membersEl.innerHTML = '';
+            const memberTotals = {};
+            (mData.expenses || []).forEach(e => {
+                const who = e.payer || 'أنا';
+                memberTotals[who] = (memberTotals[who] || 0) + (Number(e.amount) || 0);
+            });
+
+            const sortedMembers = Object.entries(memberTotals).sort((a, b) => b[1] - a[1]);
+            if (sortedMembers.length === 0) {
+                membersEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">لا توجد بيانات مسجلة.</p>`;
+            } else {
+                sortedMembers.forEach(([who, amt]) => {
+                    const pct = totalExpenses > 0 ? Math.round((amt / totalExpenses) * 100) : 0;
+                    const row = document.createElement('div');
+                    row.className = 'bg-slate-50 px-3.5 py-2.5 rounded-2xl flex items-center justify-between text-xs';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <i class="ph-fill ph-user-circle text-android-primary text-lg"></i>
+                            <span class="font-extrabold text-slate-800">${who}</span>
+                        </div>
+                        <div>
+                            <span class="font-extrabold text-slate-900">${amt.toLocaleString('en-US')} ر.س</span>
+                            <span class="text-[10px] font-bold text-slate-500 mr-1">(${pct}%)</span>
+                        </div>
+                    `;
+                    membersEl.appendChild(row);
+                });
+            }
+
+            // جدول تفاصيل بنود الشهر
+            const ledgerEl = document.getElementById('report-detailed-ledger');
+            ledgerEl.innerHTML = '';
+            const expensesList = mData.expenses || [];
+            document.getElementById('report-table-count').textContent = `${expensesList.length} بنود`;
+
+            if (expensesList.length === 0) {
+                ledgerEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">سجل الشهر فارغ.</p>`;
+            } else {
+                expensesList.forEach(item => {
+                    const cat = CATEGORIES[item.category] || CATEGORIES.other;
+                    const row = document.createElement('div');
+                    row.className = 'py-2.5 flex items-center justify-between gap-2 text-xs';
+                    row.innerHTML = `
+                        <div class="min-w-0">
+                            <span class="font-bold text-slate-800 block truncate">${item.note || cat.name}</span>
+                            <span class="text-[10px] text-slate-400">${cat.name} • ${item.payer || 'أنا'} • ${item.time}</span>
+                        </div>
+                        <span class="font-extrabold text-slate-900 shrink-0">${Number(item.amount).toLocaleString('en-US')} ر.س</span>
+                    `;
+                    ledgerEl.appendChild(row);
+                });
+            }
+        }
+
+        // ==================== المراجعة الأسبوعية ====================
+        function renderWeeklySection() {
+            const { mData, totalIncome } = getMonthTotals(appState.activeMonth);
+            const weeklyItems = (mData.expenses || []).filter(e => e.isThisWeek);
+            const weeklyTotal = weeklyItems.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const weeklyTarget = totalIncome > 0 ? Math.round(totalIncome / 4) : 3750;
+            const weeklyPercent = weeklyTarget > 0 ? Math.min(Math.round((weeklyTotal / weeklyTarget) * 100), 100) : 0;
+
+            document.getElementById('weekly-total-spent').textContent = weeklyTotal.toLocaleString('en-US');
+            document.getElementById('weekly-target-amount').textContent = `${weeklyTarget.toLocaleString('en-US')} ر.س`;
+
+            const bar = document.getElementById('weekly-progress-bar');
+            const badge = document.getElementById('weekly-health-badge');
+            bar.style.width = `${weeklyPercent}%`;
+
+            if (weeklyTotal <= weeklyTarget * 0.8) {
+                bar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-500';
+                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                badge.textContent = 'ضمن الهدف';
+            } else {
+                bar.className = 'h-full bg-amber-400 rounded-full transition-all duration-500';
+                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
+                badge.textContent = 'انتبه للصرف';
+            }
+
+            const days = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+            const dayTotals = [0, 0, 0, 0, 0, 0, 0];
+            weeklyItems.forEach(item => {
+                if (item.dayIndex >= 0 && item.dayIndex < 7) {
+                    dayTotals[item.dayIndex] += Number(item.amount) || 0;
+                }
+            });
+
+            const maxVal = Math.max(...dayTotals, 500);
+            const chartContainer = document.getElementById('weekly-chart-bars');
+            chartContainer.innerHTML = '';
+
+            days.forEach((dayName, idx) => {
+                const val = dayTotals[idx];
+                const heightPercent = Math.max(Math.round((val / maxVal) * 100), 10);
+                const isThursday = idx === 5;
+
+                const col = document.createElement('div');
+                col.className = 'flex-1 flex flex-col items-center gap-1 h-full justify-end';
+                col.innerHTML = `
+                    <span class="text-[9px] font-bold text-slate-400">${val > 0 ? val : ''}</span>
+                    <div class="w-full max-w-[22px] bg-slate-100 rounded-t-lg h-16 flex items-end overflow-hidden">
+                        <div class="w-full rounded-t-lg transition-all duration-500 ${isThursday ? 'bg-android-primary' : 'bg-emerald-500/80'}" style="height: ${heightPercent}%"></div>
+                    </div>
+                    <span class="text-[9px] font-bold ${isThursday ? 'text-android-primary' : 'text-slate-500'}">${dayName}</span>
+                `;
+                chartContainer.appendChild(col);
+            });
+        }
+
+        window.triggerWeeklyPreview = function() {
+            const { mData } = getMonthTotals(appState.activeMonth);
+            const weeklyTotal = (mData.expenses || []).filter(e => e.isThisWeek).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            showAndroidBanner(
+                `ملخص المراجعة الأسبوعية (${appState.reminders.weeklyDay})`,
+                `صرفتم هذا الأسبوع ${weeklyTotal.toLocaleString('en-US')} ر.س في ${formatMonthArabic(appState.activeMonth)}. اضغط لمراجعة التقرير.`,
+                'report'
+            );
+        };
+
+        // ==================== التسجيل السريع والتعديل (Bottom Sheet) ====================
+        function renderSheetCategories() {
+            const grid = document.getElementById('sheet-categories-grid');
+            grid.innerHTML = '';
+            Object.values(CATEGORIES).forEach(cat => {
+                const isSelected = appState.selectedCategory === cat.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    appState.selectedCategory = cat.id;
+                    renderSheetCategories();
+                };
+                btn.className = `android-ripple flex flex-col items-center justify-center p-1.5 rounded-xl border text-center transition ${
+                    isSelected
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-800 shadow-sm'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`;
+                btn.innerHTML = `
+                    <i class="ph-fill ${cat.icon} text-base ${isSelected ? 'text-emerald-600' : cat.text}"></i>
+                    <span class="text-[10px] font-bold truncate w-full mt-0.5">${cat.name}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        window.openQuickLog = function(categoryKey = 'groceries') {
+            appState.editingExpenseId = null;
+            appState.selectedCategory = categoryKey;
+            appState.keypadString = '0';
+            document.getElementById('sheet-title').textContent = 'تسجيل مصروف وقت الدفع';
+            document.getElementById('sheet-month-tag').textContent = `يُسجل في: ${formatMonthArabic(appState.activeMonth)}`;
+            document.getElementById('sheet-save-btn-text').textContent = `حفظ في ${formatMonthArabic(appState.activeMonth)}`;
+            document.getElementById('quick-note-input').value = '';
+            document.getElementById('quick-payer-input').value = appState.userRole;
+            updateKeypadDisplay();
+            renderSheetCategories();
+
+            document.getElementById('sheet-backdrop').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('quick-log-sheet').classList.add('open');
+            }, 10);
+        };
+
+        window.editExpense = function(id) {
+            const mData = ensureMonthData(appState.activeMonth);
+            const target = (mData.expenses || []).find(e => e.id === id);
+            if (!target) return;
+            appState.editingExpenseId = id;
+            appState.selectedCategory = target.category;
+            appState.keypadString = String(target.amount);
+            document.getElementById('sheet-title').textContent = 'تعديل المصروف';
+            document.getElementById('sheet-month-tag').textContent = `سجل: ${formatMonthArabic(appState.activeMonth)}`;
+            document.getElementById('sheet-save-btn-text').textContent = 'حفظ التعديل';
+            document.getElementById('quick-note-input').value = target.note || '';
+            document.getElementById('quick-payer-input').value = target.payer || appState.userRole;
+            updateKeypadDisplay();
+            renderSheetCategories();
+
+            document.getElementById('sheet-backdrop').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('quick-log-sheet').classList.add('open');
+            }, 10);
+        };
+
+        window.closeAllSheets = function() {
+            document.getElementById('quick-log-sheet').classList.remove('open');
+            document.getElementById('income-sheet').classList.remove('open');
+            setTimeout(() => {
+                document.getElementById('sheet-backdrop').classList.add('hidden');
+            }, 300);
+        };
+
+        window.pressKey = function(digit) {
+            if (digit === '.' && appState.keypadString.includes('.')) return;
+            if (appState.keypadString === '0' && digit !== '.') {
+                appState.keypadString = digit;
+            } else if (appState.keypadString.length < 7) {
+                appState.keypadString += digit;
+            }
+            updateKeypadDisplay();
+        };
+
+        window.backspaceKey = function() {
+            appState.keypadString = appState.keypadString.length <= 1 ? '0' : appState.keypadString.slice(0, -1);
+            updateKeypadDisplay();
+        };
+
+        function updateKeypadDisplay() {
+            const num = parseFloat(appState.keypadString);
+            document.getElementById('keypad-amount-display').textContent = isNaN(num) ? '0' : appState.keypadString;
+        }
+
+        window.saveNewExpense = function() {
+            const amount = parseFloat(appState.keypadString);
+            if (!amount || amount <= 0) {
+                showToast('الرجاء إدخال مبلغ صحيح', 'ph-warning-circle', 'text-amber-400');
+                return;
+            }
+
+            const mData = ensureMonthData(appState.activeMonth);
+            const cat = CATEGORIES[appState.selectedCategory];
+            const noteInput = document.getElementById('quick-note-input').value.trim();
+            const payerInput = document.getElementById('quick-payer-input').value.trim() || appState.userRole;
+
+            if (appState.editingExpenseId) {
+                const idx = mData.expenses.findIndex(e => e.id === appState.editingExpenseId);
+                if (idx !== -1) {
+                    mData.expenses[idx] = {
+                        ...mData.expenses[idx],
+                        category: appState.selectedCategory,
+                        note: noteInput || cat.name,
+                        amount: amount,
+                        payer: payerInput
+                    };
+                }
+                showToast('تم تعديل المصروف بنجاح', 'ph-check-circle', 'text-emerald-400');
+            } else {
+                mData.expenses.unshift({
+                    id: Date.now(),
+                    category: appState.selectedCategory,
+                    note: noteInput || cat.name,
+                    amount: amount,
+                    payer: payerInput,
+                    time: 'الآن',
+                    isThisWeek: appState.activeMonth === REAL_CURRENT_MONTH,
+                    dayIndex: 5
+                });
+                showToast(`تم تسجيل ${amount} ر.س في ${formatMonthArabic(appState.activeMonth)}`, 'ph-check-circle', 'text-emerald-400');
+            }
+
+            appState.editingExpenseId = null;
+            saveAndSyncState();
+            closeAllSheets();
+            renderAll();
+        };
+
+        window.deleteExpense = function(id) {
+            const mData = ensureMonthData(appState.activeMonth);
+            mData.expenses = mData.expenses.filter(item => item.id !== id);
+            saveAndSyncState();
+            renderAll();
+            showToast('تم حذف المصروف وتحديث الرصيد', 'ph-trash', 'text-rose-400');
+        };
+
+        // ==================== التبويبات ====================
+        window.switchTab = function(tabName) {
+            appState.activeTab = tabName;
+            ['home', 'report', 'reminders', 'share'].forEach(t => {
+                document.getElementById(`screen-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                const pill = document.getElementById(`nav-pill-${t}`);
+                navBtn.classList.remove('text-android-primary');
+                navBtn.classList.add('text-slate-500');
+                pill.classList.remove('bg-android-primaryContainer');
+            });
+
+            document.getElementById(`screen-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            const activePill = document.getElementById(`nav-pill-${tabName}`);
+            activeBtn.classList.remove('text-slate-500');
+            activeBtn.classList.add('text-android-primary');
+            activePill.classList.add('bg-android-primaryContainer');
+
+            document.getElementById('main-fab').classList.toggle('hidden', tabName !== 'home');
+            if (tabName === 'report') renderMonthlyReport();
+        };
+
+        // ==================== التذكيرات وإشعارات المتصفح ====================
+        function formatArabicTime(time24) {
+            const [hStr, mStr] = (time24 || '22:00').split(':');
+            let h = parseInt(hStr, 10);
+            const suffix = h >= 12 ? 'م' : 'ص';
+            h = h % 12 || 12;
+            return `${h}:${mStr} ${suffix}`;
+        }
+
+        function syncRemindersUI() {
+            const r = appState.reminders;
+            document.getElementById('daily-reminder-toggle').checked = r.dailyEnabled;
+            document.getElementById('daily-reminder-time').value = r.dailyTime;
+            document.getElementById('smart-skip-toggle').checked = r.smartSkip;
+            document.getElementById('weekly-reminder-toggle').checked = r.weeklyEnabled;
+            document.getElementById('weekly-reminder-day').value = r.weeklyDay;
+            document.getElementById('weekly-reminder-time').value = r.weeklyTime;
+
+            document.getElementById('daily-reminder-controls').style.opacity = r.dailyEnabled ? '1' : '0.45';
+            document.getElementById('daily-reminder-controls').style.pointerEvents = r.dailyEnabled ? 'auto' : 'none';
+
+            document.getElementById('weekly-reminder-controls').style.opacity = r.weeklyEnabled ? '1' : '0.45';
+            document.getElementById('weekly-reminder-controls').style.pointerEvents = r.weeklyEnabled ? 'auto' : 'none';
+
+            const formattedWeekly = `كل ${r.weeklyDay} الساعة ${formatArabicTime(r.weeklyTime)}`;
+            const statusBanner = document.getElementById('weekly-status-banner');
+            const statusText = document.getElementById('weekly-status-text');
+
+            if (r.weeklyEnabled) {
+                statusBanner.className = 'bg-blue-50/80 text-android-primary text-[11px] font-bold px-3.5 py-2.5 rounded-2xl flex items-center gap-2';
+                statusText.textContent = `مجدول تلقائياً: ${formattedWeekly}`;
+            } else {
+                statusBanner.className = 'bg-slate-100 text-slate-500 text-[11px] font-bold px-3.5 py-2.5 rounded-2xl flex items-center gap-2';
+                statusText.textContent = 'تذكير المراجعة الأسبوعية متوقف حالياً';
+            }
+        }
+
+        window.updateReminderSettings = function(source) {
+            appState.reminders = {
+                dailyEnabled: document.getElementById('daily-reminder-toggle').checked,
+                dailyTime: document.getElementById('daily-reminder-time').value,
+                smartSkip: document.getElementById('smart-skip-toggle').checked,
+                weeklyEnabled: document.getElementById('weekly-reminder-toggle').checked,
+                weeklyDay: document.getElementById('weekly-reminder-day').value,
+                weeklyTime: document.getElementById('weekly-reminder-time').value
+            };
+
+            saveStateLocalOnly();
+            syncRemindersUI();
+
+            if (source === 'daily') {
+                showToast(appState.reminders.dailyEnabled ? 'تم تفعيل التذكير اليومي' : 'تم إلغاء التذكير اليومي', 'ph-bell', 'text-emerald-400');
+            } else if (source === 'weekly') {
+                showToast(appState.reminders.weeklyEnabled ? 'تم تفعيل المراجعة الأسبوعية' : 'تم إلغاء المراجعة الأسبوعية', 'ph-calendar-check', 'text-blue-400');
+            } else {
+                showToast('تم حفظ وتحديث موعد التذكير', 'ph-check-circle', 'text-emerald-400');
+            }
+        };
+
+        window.requestBrowserNotifications = async function() {
+            if (!('Notification' in window)) {
+                showToast('متصفحك لا يدعم إشعارات النظام', 'ph-warning', 'text-amber-400');
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+                showToast('تم تفعيل إشعارات النظام بنجاح', 'ph-check-circle', 'text-emerald-400');
+                new Notification('مصاريف البيت', { body: 'تم تفعيل التنبيهات اليومية والمراجعة الأسبوعية بنجاح!' });
+            } else {
+                showToast('يرجى السماح بالإشعارات من إعدادات المتصفح', 'ph-bell-slash', 'text-amber-400');
+            }
+        };
+
+        let notifTimeout;
+        let currentNotifTarget = 'report';
+
+        function showAndroidBanner(title, body, targetTab = 'report') {
+            currentNotifTarget = targetTab;
+            document.getElementById('notif-title').textContent = title;
+            document.getElementById('notif-body').textContent = body;
+
+            const banner = document.getElementById('android-push-banner');
+            banner.classList.add('show');
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, { body });
+            }
+
+            clearTimeout(notifTimeout);
+            notifTimeout = setTimeout(() => {
+                banner.classList.remove('show');
+            }, 5500);
+        }
+
+        window.handleNotificationClick = function() {
+            document.getElementById('android-push-banner').classList.remove('show');
+            switchTab(currentNotifTarget);
+        };
+
+        // ==================== التصدير والاستيراد ومشاركة التقرير الشهري ====================
+        window.exportMonthCSV = function() {
+            const { mData, baseSalary, extraTotal, totalIncome, totalExpenses, remaining } = getMonthTotals(appState.activeMonth);
+            const monthLabel = formatMonthArabic(appState.activeMonth);
+
+            const lines = [
+                [`تقرير مصاريف البيت - ${monthLabel}`],
+                ['الراتب الأساسي', baseSalary],
+                ['الدخل الإضافي', extraTotal],
+                ['إجمالي دخل الشهر', totalIncome],
+                ['إجمالي المصروفات', totalExpenses],
+                ['صافي الفائض / العجز', remaining],
+                [],
+                ['التاريخ/الوقت', 'الفئة', 'الوصف', 'بواسطة', 'المبلغ (ر.س)']
+            ];
+
+            (mData.expenses || []).forEach(item => {
+                const catName = (CATEGORIES[item.category] || CATEGORIES.other).name;
+                lines.push([
+                    `"${item.time}"`,
+                    `"${catName}"`,
+                    `"${(item.note || '').replace(/"/g, '""')}"`,
+                    `"${item.payer || 'أنا'}"`,
+                    item.amount
+                ]);
+            });
+
+            const csvContent = '\uFEFF' + lines.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `تقرير_مصاريف_${appState.activeMonth}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`تم تصدير تقرير ${monthLabel} (Excel CSV)`, 'ph-table', 'text-emerald-400');
+        };
+
+        window.shareMonthReportWhatsApp = function() {
+            const { mData, baseSalary, extraTotal, totalIncome, totalExpenses, remaining } = getMonthTotals(appState.activeMonth);
+            const monthLabel = formatMonthArabic(appState.activeMonth);
+
+            const catTotals = {};
+            (mData.expenses || []).forEach(e => {
+                catTotals[e.category] = (catTotals[e.category] || 0) + (Number(e.amount) || 0);
+            });
+
+            const breakdownLines = Object.entries(catTotals)
+                .sort((a, b) => b[1] - a[1])
+                .map(([catId, amt]) => {
+                    const cat = CATEGORIES[catId] || CATEGORIES.other;
+                    const pct = totalExpenses > 0 ? Math.round((amt / totalExpenses) * 100) : 0;
+                    return `• ${cat.name}: ${amt.toLocaleString('en-US')} ر.س (${pct}%)`;
+                });
+
+            const reportText = [
+                `📊 *التقرير الشهري لمصاريف البيت - ${monthLabel}*`,
+                `💰 الراتب الأساسي: ${baseSalary.toLocaleString('en-US')} ر.س`,
+                extraTotal > 0 ? `➕ الدخل الإضافي: ${extraTotal.toLocaleString('en-US')} ر.س` : null,
+                `🏦 *إجمالي الدخل:* ${totalIncome.toLocaleString('en-US')} ر.س`,
+                `💸 *إجمالي المصروفات:* ${totalExpenses.toLocaleString('en-US')} ر.س`,
+                `✨ *${remaining >= 0 ? 'الفائض الشهري' : 'العجز الشهري'}:* ${remaining.toLocaleString('en-US')} ر.س`,
+                '',
+                '*تفصيل المصاريف حسب الفئات:*',
+                ...(breakdownLines.length ? breakdownLines : ['لا توجد مصاريف مسجلة'])
+            ].filter(Boolean).join('\n');
+
+            if (navigator.share) {
+                navigator.share({ title: `تقرير ${monthLabel}`, text: reportText }).catch(() => {});
+            } else {
+                copyTextFallback(reportText);
+                showToast('تم نسخ التقرير الشهري للصق في واتساب', 'ph-whatsapp-logo', 'text-emerald-400');
+            }
+        };
+
+        window.exportFullBackupJSON = function() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'masareef_albayt_all_months.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير نسخة احتياطية لجميع الشهور', 'ph-download-simple', 'text-emerald-400');
+        };
+
+        window.importFullBackupJSON = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && typeof imported.months === 'object') {
+                        appState = {
+                            ...structuredClone(DEFAULT_STATE),
+                            ...imported,
+                            reminders: {
+                                ...DEFAULT_STATE.reminders,
+                                ...(imported.reminders || {})
+                            }
+                        };
+                        saveAndSyncState();
+                        renderAll();
+                        syncRemindersUI();
+                        syncUserRoleUI();
+                        switchTab('home');
+                        showToast('تم استيراد جميع الشهور ومزامنتها', 'ph-check-circle', 'text-emerald-400');
+                    } else {
+                        showToast('ملف النسخة غير مطابق للتطبيق', 'ph-warning', 'text-amber-400');
+                    }
+                } catch (err) {
+                    showToast('تعذر قراءة الملف', 'ph-warning', 'text-rose-400');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+        }
+
+        let toastTimeout;
+        function showToast(msg, iconClass = 'ph-check-circle', colorClass = 'text-emerald-400') {
+            const toast = document.getElementById('android-toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-message').textContent = msg;
+            icon.className = `ph-fill ${iconClass} ${colorClass} text-base`;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2600);
+        }
+
+        window.onload = function() {
+            const savedCustomFb = localStorage.getItem(CUSTOM_FB_KEY);
+            if (savedCustomFb) {
+                const fbInput = document.getElementById('custom-firebase-input');
+                if (fbInput) fbInput.value = savedCustomFb;
+            }
+            setupDynamicPWA();
+            renderAll();
+            renderSheetCategories();
+            syncRemindersUI();
+            syncUserRoleUI();
+            initCloudSync();
+        };
+    </script>
+</body>
+</html>
+```
